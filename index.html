@@ -899,7 +899,21 @@ import {
 
 import { mountQuestJournal } from "./quest-journal.js";
 import { renderCharacterStats } from "./character-stats.js";
-  
+  import {
+  enableQuestSound,
+  connectQuestNotifications,
+  disconnectQuestNotifications,
+  queueQuestNotification
+} from "./quest-notifications.js";
+
+const SYSTEM_NOTIFICATION_CATEGORIES = new Set([
+  "quest_completed",
+  "quest_unlocked",
+  "quest_updated",
+  "item_acquired"
+]);
+
+document.addEventListener("click", enableQuestSound);
 const questJournal = mountQuestJournal();
 const $ = id => document.getElementById(id);
 
@@ -1032,6 +1046,7 @@ $("loginForm").addEventListener(
 
 function clearSession() {
 
+    disconnectQuestNotifications();
     questJournal.disconnect();
   listeners.forEach(unsubscribe => unsubscribe());
 
@@ -1182,6 +1197,8 @@ onAuthStateChanged(auth, async user => {
       )
 
     );
+
+connectQuestNotifications(user.uid);
 
 subscribeToAlerts(user.uid, version);
 subscribeToChat(user.uid, version);
@@ -1529,6 +1546,7 @@ function saveAcknowledgedAlerts() {
 
 // REAL-TIME ALERTS
 
+
 function subscribeToAlerts(playerId, version) {
 
   listeners.push(
@@ -1543,18 +1561,47 @@ function subscribeToAlerts(playerId, version) {
 
         if (version !== sessionVersion) return;
 
-        allAlerts = snapshot.docs.map(
+        const messages = snapshot.docs.map(
           item => ({
             ...item.data(),
             id: item.id
           })
         );
 
-        allAlerts.sort(
+        messages.sort(
           (a, b) =>
             timestampMs(a.createdAt)
             - timestampMs(b.createdAt)
             || a.id.localeCompare(b.id)
+        );
+
+
+        // WITCHER SYSTEM NOTIFICATIONS
+
+        const systemNotifications = messages.filter(
+          message =>
+            SYSTEM_NOTIFICATION_CATEGORIES.has(
+              message.category
+            )
+        );
+
+        systemNotifications.forEach(message => {
+
+          queueQuestNotification(
+            message.id,
+            message
+          );
+
+        });
+
+
+        // SORCERESS ALERTS
+
+        allAlerts = messages.filter(
+          message =>
+            !SYSTEM_NOTIFICATION_CATEGORIES.has(
+              message.category
+            )
         );
 
         alertQueue = allAlerts.filter(
@@ -1584,6 +1631,7 @@ function subscribeToAlerts(playerId, version) {
   );
 
 }
+
 
 
 function alertTitle(alert) {
