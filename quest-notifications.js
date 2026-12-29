@@ -768,6 +768,7 @@ function showNextNotification() {
   );
 
   if (overlay && !overlay.hidden) return;
+  if (document.body.classList.contains("fr-active")) return;
 
   const { id, data } =
     notificationQueue.shift();
