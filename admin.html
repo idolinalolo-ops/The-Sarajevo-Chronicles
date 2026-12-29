@@ -596,7 +596,10 @@ import {
   serverTimestamp
 } from "./firebase.js";
 
+import { mountGameMaster } from "./game-master.js";
 
+const gameMaster = mountGameMaster();
+  
 const $ = id => document.getElementById(id);
 
 const signs = [
@@ -733,6 +736,7 @@ $("adminForm").addEventListener(
 
 onAuthStateChanged(auth, async user => {
 
+  gameMaster.disconnect();
   clearListeners();
   modeVersion++;
 
@@ -834,8 +838,9 @@ function switchMode(mode) {
   $("activityLog").textContent =
     "Loading chronicles...";
 
-  subscribeToPlayer(version);
-  subscribeToChat(version);
+subscribeToPlayer(version);
+subscribeToChat(version);
+gameMaster.connect(mode);
 
 }
 
@@ -1817,10 +1822,11 @@ $("adminLogout").addEventListener(
     clearListeners();
     modeVersion++;
 
-    await signOut(auth);
+   gameMaster.disconnect();
 
-    $("adminForm").reset();
+await signOut(auth);
 
+$("adminForm").reset();
   }
 );
 
