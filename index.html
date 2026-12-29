@@ -901,6 +901,7 @@ import {
 import { mountQuestJournal } from "./quest-journal.js";
   import { mountContractJournal } from "./contract-journal.js";
 import { renderCharacterStats } from "./character-stats.js";
+  import { mountCharacterPortrait } from "./character-portrait.js";
   import {
   enableQuestSound,
   connectQuestNotifications,
@@ -923,6 +924,7 @@ const SYSTEM_NOTIFICATION_CATEGORIES = new Set([
 
 document.addEventListener("click", enableQuestSound);
 const questJournal = mountQuestJournal();
+  const characterPortrait = mountCharacterPortrait();
   const contractJournal = mountContractJournal();
   const finalRevelation = mountFinalRevelation({
   areAlertsReady: () => alertsReady
@@ -1059,6 +1061,7 @@ $("loginForm").addEventListener(
 
 function clearSession() {
 
+  characterPortrait.disconnect();
     disconnectQuestNotifications();
     questJournal.disconnect();
   contractJournal.disconnect();
@@ -1221,6 +1224,7 @@ subscribeToChat(user.uid, version);
 questJournal.connect(user.uid);
 contractJournal.connect(user.uid);
     finalRevelation.connect(user.uid);
+    characterPortrait.connect(user.uid);
   } catch (error) {
 
     if (version !== sessionVersion) return;
