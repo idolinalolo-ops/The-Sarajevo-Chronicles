@@ -1,16 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-
 <title>The Sorceress's Chamber</title>
-
 <link rel="stylesheet" href="style.css">
 
 <style>
-
 .admin-screen {
   max-width: 760px;
 }
@@ -30,7 +28,8 @@
   font-size: 11px;
 }
 
-.mode-switch button.active {
+.mode-switch button.active,
+.alert-category.active {
   background: #b29a70;
   color: #211d17;
 }
@@ -70,12 +69,6 @@
   letter-spacing: 1px;
 }
 
-.action-button {
-  margin-bottom: 8px;
-  text-align: left;
-  font-size: 11px;
-}
-
 textarea {
   width: 100%;
   box-sizing: border-box;
@@ -86,7 +79,7 @@ textarea {
   font-size: 16px;
   padding: 14px;
   resize: vertical;
-  min-height: 90px;
+  min-height: 80px;
   margin: 10px 0;
 }
 
@@ -113,6 +106,142 @@ textarea {
   color: #b29a70;
 }
 
+.alert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.alert-category {
+  font-size: 10px;
+  padding: 14px 6px;
+  letter-spacing: 1px;
+}
+
+.alert-preview {
+  background: rgba(20,17,12,.35);
+  border: 1px solid #74654c;
+  padding: 20px;
+  text-align: center;
+  margin: 16px 0;
+}
+
+.alert-preview p {
+  line-height: 1.6;
+}
+
+.alert-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.alert-actions button {
+  flex: 1;
+  font-size: 10px;
+}
+
+.raven-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.unread-badge {
+  background: #b29a70;
+  color: #211d17;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.chat-messages {
+  height: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 4px;
+  border-top: 1px solid #74654c;
+  border-bottom: 1px solid #74654c;
+  margin: 15px 0;
+  overscroll-behavior: contain;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  box-sizing: border-box;
+  padding: 12px 15px;
+  border: 1px solid rgba(178,154,112,.2);
+  border-radius: 9px;
+}
+
+.chat-bubble.sorceress {
+  align-self: flex-end;
+  background: #514431;
+}
+
+.chat-bubble.witcher {
+  align-self: flex-start;
+  background: #30291f;
+}
+
+.chat-sender {
+  color: #b29a70;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 0 0 7px;
+}
+
+.chat-text {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-time {
+  font-size: 10px;
+  color: #b29a70;
+  text-align: right;
+  margin: 8px 0 0;
+}
+
+.chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-form textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+}
+
+.chat-form button {
+  width: auto;
+  font-size: 11px;
+}
+
+.raven-status {
+  font-size: 11px;
+  color: #b29a70;
+  font-style: italic;
+}
+
+@media(max-width: 420px) {
+  .admin-screen {
+    padding: 14px;
+  }
+
+  .admin-screen .frame {
+    padding: 16px;
+  }
+}
 </style>
 </head>
 
@@ -125,19 +254,12 @@ textarea {
   <div class="frame">
 
     <header class="brand">
-
-      <p style="font-size:42px;color:#b29a70">
-        ✧
-      </p>
-
+      <p style="font-size:42px;color:#b29a70">✧</p>
       <p class="eyebrow">Private Access</p>
-
       <h1>The Sorceress's<br>Chamber</h1>
-
       <p class="subtitle">
         Not all magic is meant for Witchers.
       </p>
-
     </header>
 
     <hr>
@@ -149,13 +271,11 @@ textarea {
       </label>
 
       <div class="field">
-
         <input id="adminPassword"
                type="password"
                placeholder="Enter your passphrase"
                autocomplete="current-password"
                required>
-
       </div>
 
       <button id="adminLoginButton" type="submit">
@@ -184,34 +304,19 @@ textarea {
       hidden>
 
   <header class="brand">
-
-    <p style="font-size:32px;color:#b29a70">
-      ✧
-    </p>
-
+    <p style="font-size:32px;color:#b29a70">✧</p>
     <p class="eyebrow">Private Access</p>
-
     <h1>The Sorceress's Chamber</h1>
-
-    <p class="subtitle">
-      Welcome, Sorceress.
-    </p>
-
+    <p class="subtitle">Welcome, Sorceress.</p>
   </header>
 
-
-  <!-- MODE SWITCH -->
-
   <div class="mode-switch">
-
     <button id="testMode" class="active">
       Test Mode
     </button>
-
     <button id="liveMode">
       Live Game
     </button>
-
   </div>
 
   <p id="liveWarning"
@@ -221,17 +326,13 @@ textarea {
   </p>
 
 
-  <!-- PLAYER OVERVIEW -->
+  <!-- WITCHER OVERVIEW -->
 
   <section class="frame admin-section">
 
-    <h3 class="admin-heading">
-      Witcher Overview
-    </h3>
+    <h3 class="admin-heading">Witcher Overview</h3>
 
-    <h2 id="playerName">
-      Lord Test of Doglodi
-    </h2>
+    <h2 id="playerName">Lord Test of Doglodi</h2>
 
     <p id="playerStatus" class="subtitle">
       Awaiting connection...
@@ -271,65 +372,87 @@ textarea {
 
   <section class="frame admin-section">
 
-    <h3 class="admin-heading">
-      Quest Progress
-    </h3>
+    <h3 class="admin-heading">Quest Progress</h3>
 
-    <p id="currentQuest">
-      Awaiting the Witcher...
-    </p>
+    <p id="currentQuest">Awaiting the Witcher...</p>
 
     <p class="eyebrow">Completed main quests</p>
-
     <h2 id="questCount">0/5</h2>
 
     <p class="eyebrow">Completed hidden contracts</p>
-
     <h2 id="contractCount">0/5</h2>
 
   </section>
 
 
-  <!-- COMMUNICATION -->
+  <!-- SORCERESS ALERTS -->
 
   <section class="frame admin-section">
 
-    <h3 class="admin-heading">
-      Communication
-    </h3>
+    <h3 class="admin-heading">Sorceress Alerts</h3>
 
-    <button class="action-button"
-            data-message="Your medallion is vibrating. Look around, Witcher.">
-      ◇ Medallion Alert
-    </button>
+    <p class="subtitle">
+      A little magic goes a long way.
+    </p>
 
-    <button class="action-button"
-            data-message="Not every secret lies directly on your path.">
-      ◇ Send a Hint
-    </button>
+    <div class="alert-grid">
 
-    <button class="action-button"
-            data-message="You may have overlooked something.">
-      ◇ Send a Warning
-    </button>
+      <button class="alert-category"
+              data-category="medallion">
+        Medallion Alert
+      </button>
 
-    <button class="action-button"
-            data-message="Trust your instincts, Witcher.">
-      ◇ Encouragement
-    </button>
+      <button class="alert-category"
+              data-category="hint">
+        Hint
+      </button>
+
+      <button class="alert-category"
+              data-category="warning">
+        Warning
+      </button>
+
+      <button class="alert-category active"
+              data-category="encouragement">
+        Encouragement
+      </button>
+
+    </div>
+
+    <div class="alert-preview">
+
+      <p id="alertCategoryName" class="eyebrow">
+        Encouragement
+      </p>
+
+      <p id="alertPreview">
+        Trust your instincts, Witcher.
+      </p>
+
+      <div class="alert-actions">
+
+        <button id="shuffleAlert">
+          ↻ Shuffle
+        </button>
+
+        <button id="sendAlert">
+          Send Alert
+        </button>
+
+      </div>
+
+    </div>
 
     <hr>
 
-    <label for="customMessage">
-      Custom message
-    </label>
+    <label for="customMessage">Custom Alert</label>
 
     <textarea id="customMessage"
               placeholder="A message from the Sorceress..."
               maxlength="500"></textarea>
 
     <button id="sendCustom">
-      Send message
+      Send Custom Alert
     </button>
 
     <p id="messageFeedback"
@@ -339,13 +462,77 @@ textarea {
   </section>
 
 
+  <!-- THE RAVEN -->
+
+  <section id="ravenSection"
+           class="frame admin-section">
+
+    <div class="raven-header">
+
+      <h3 class="admin-heading">
+        The Raven
+      </h3>
+
+      <span id="unreadBadge"
+            class="unread-badge"
+            hidden>0</span>
+
+    </div>
+
+    <p class="subtitle">
+      Private correspondence with your Witcher.
+    </p>
+
+    <button id="toggleChat"
+            aria-expanded="false">
+      Open correspondence
+    </button>
+
+    <div id="chatPanel" hidden>
+
+      <div id="chatMessages"
+           class="chat-messages"
+           role="log"
+           aria-live="polite">
+
+        <p class="subtitle">
+          No ravens have arrived.
+        </p>
+
+      </div>
+
+      <p id="ravenStatus" class="raven-status">
+        Awaiting correspondence...
+      </p>
+
+      <form id="chatForm" class="chat-form">
+
+        <textarea id="chatInput"
+                  aria-label="Chat message"
+                  placeholder="Send a raven..."
+                  maxlength="1000"
+                  required></textarea>
+
+        <button id="chatSendButton" type="submit">
+          Send
+        </button>
+
+      </form>
+
+      <p id="chatFeedback"
+         class="feedback"
+         role="status"></p>
+
+    </div>
+
+  </section>
+
+
   <!-- DESTINY CONTROL -->
 
   <section class="frame admin-section">
 
-    <h3 class="admin-heading">
-      Destiny Control
-    </h3>
+    <h3 class="admin-heading">Destiny Control</h3>
 
     <h2>Final Revelation</h2>
 
@@ -374,11 +561,9 @@ textarea {
     </h3>
 
     <div id="activityLog">
-
       <p class="subtitle">
         The chronicles are silent.
       </p>
-
     </div>
 
   </section>
@@ -415,35 +600,94 @@ import {
 const $ = id => document.getElementById(id);
 
 const signs = [
-  "aard",
-  "igni",
-  "yrden",
-  "quen",
-  "axii"
+  "aard", "igni", "yrden", "quen", "axii"
 ];
+
+const alertMessages = {
+
+  medallion: [
+    "Your medallion is vibrating. Look around, Witcher.",
+    "Your medallion is vibrating. Something nearby demands your attention.",
+    "Your medallion is vibrating. An undiscovered contract may be nearby.",
+    "Your medallion is vibrating. The wolf senses something you do not."
+  ],
+
+  hint: [
+    "Not every secret lies directly on your path.",
+    "Some answers are closer than you think.",
+    "Trust your memory, not your map.",
+    "Perhaps the past holds the answer.",
+    "A familiar place may hold an unfamiliar secret."
+  ],
+
+  warning: [
+    "You may have overlooked something.",
+    "A Witcher leaves no contract unfinished.",
+    "Your Witcher senses appear to be malfunctioning.",
+    "Perhaps less ale and more investigation.",
+    "The Sorceress advises a second look."
+  ],
+
+  encouragement: [
+    "Trust your instincts, Witcher.",
+    "Not bad for a man of 27.",
+    "The Path suits you, Witcher.",
+    "Even Geralt had his moments.",
+    "You've survived worse. Remember Bar?",
+    "The Sorceress approves. For now.",
+    "Your Witcher training is finally paying off.",
+    "A fine performance, my dear Witcher.",
+    "Perhaps there is hope for you after all.",
+    "The School of the Wolf would be proud.",
+    "Impressive. Try not to let it go to your head.",
+    "Carry on, handsome.",
+    "A worthy Witcher indeed.",
+    "The Sorceress is rather fond of this particular Witcher."
+  ]
+
+};
+
+const categoryNames = {
+  medallion: "Medallion Alert",
+  hint: "Hint",
+  warning: "Warning",
+  encouragement: "Encouragement"
+};
 
 let selectedMode = "test";
 let selectedPlayer = USERS.test;
 
 let playerData = null;
 let revealActive = false;
+let controlReady = false;
 
 let listeners = [];
+let modeVersion = 0;
+
+let selectedCategory = "encouragement";
+let alertIndex = 0;
+let lastSentAlerts = {};
+
+let chatMessages = [];
+let sorceressReadAt = 0;
+let witcherReadAt = 0;
+
+let chatReady = false;
+let receiptReady = false;
+let markingRead = false;
 
 
 function isSorceress() {
-
   return auth.currentUser?.uid === USERS.admin;
-
 }
 
-
 function clearListeners() {
-
   listeners.forEach(unsubscribe => unsubscribe());
-
   listeners = [];
+}
 
+function timestampMs(value) {
+  return value?.toMillis?.() || 0;
 }
 
 
@@ -490,11 +734,15 @@ $("adminForm").addEventListener(
 onAuthStateChanged(auth, async user => {
 
   clearListeners();
+  modeVersion++;
 
   if (!user) {
 
     $("adminLogin").hidden = false;
     $("adminDashboard").hidden = true;
+
+    $("chatMessages").replaceChildren();
+    $("chatInput").value = "";
 
     return;
 
@@ -513,7 +761,6 @@ onAuthStateChanged(auth, async user => {
 
   $("adminLogin").hidden = true;
   $("adminDashboard").hidden = false;
-
   $("adminLoginFeedback").textContent = "";
 
   switchMode("test");
@@ -529,6 +776,8 @@ function switchMode(mode) {
 
   clearListeners();
 
+  const version = ++modeVersion;
+
   selectedMode = mode;
 
   selectedPlayer = mode === "test"
@@ -537,6 +786,14 @@ function switchMode(mode) {
 
   playerData = null;
   revealActive = false;
+  controlReady = false;
+
+  chatMessages = [];
+  sorceressReadAt = 0;
+  witcherReadAt = 0;
+  chatReady = false;
+  receiptReady = false;
+  markingRead = false;
 
   $("testMode").classList.toggle(
     "active", mode === "test"
@@ -550,14 +807,35 @@ function switchMode(mode) {
 
   $("messageFeedback").textContent = "";
   $("customMessage").value = "";
+  $("chatInput").value = "";
+  $("chatFeedback").textContent = "";
+
+  $("chatPanel").hidden = true;
+  $("toggleChat").textContent =
+    "Open correspondence";
+
+  $("toggleChat").setAttribute(
+    "aria-expanded", "false"
+  );
+
+  $("unreadBadge").hidden = true;
+
+  $("ravenStatus").textContent =
+    "Awaiting correspondence...";
+
+  $("chatMessages").textContent =
+    "Loading correspondence...";
 
   renderPlayer(null);
   renderReveal();
 
+  selectCategory("encouragement");
+
   $("activityLog").textContent =
     "Loading chronicles...";
 
-  subscribeToPlayer();
+  subscribeToPlayer(version);
+  subscribeToChat(version);
 
 }
 
@@ -566,7 +844,6 @@ $("testMode").addEventListener(
   "click",
   () => switchMode("test")
 );
-
 
 $("liveMode").addEventListener(
   "click",
@@ -585,23 +862,20 @@ $("liveMode").addEventListener(
 );
 
 
-// REAL-TIME FIRESTORE CONNECTION
+// REAL-TIME PLAYER DATA
 
-function subscribeToPlayer() {
+function subscribeToPlayer(version) {
 
   const playerId = selectedPlayer;
-
-  const playerRef = doc(
-    db, "players", playerId
-  );
 
   listeners.push(
 
     onSnapshot(
-      playerRef,
+      doc(db, "players", playerId),
+
       snapshot => {
 
-        if (playerId !== selectedPlayer) return;
+        if (version !== modeVersion) return;
 
         playerData = snapshot.exists()
           ? snapshot.data()
@@ -611,7 +885,10 @@ function subscribeToPlayer() {
         renderReveal();
 
       },
+
       error => {
+
+        if (version !== modeVersion) return;
 
         $("playerStatus").textContent =
           "Unable to access player records.";
@@ -624,21 +901,17 @@ function subscribeToPlayer() {
   );
 
 
-  const controlRef = doc(
-    db,
-    "players",
-    playerId,
-    "controls",
-    "game"
-  );
-
   listeners.push(
 
     onSnapshot(
-      controlRef,
+      doc(db, "players", playerId,
+          "controls", "game"),
+
       snapshot => {
 
-        if (playerId !== selectedPlayer) return;
+        if (version !== modeVersion) return;
+
+        controlReady = true;
 
         revealActive =
           snapshot.data()?.revealActive === true;
@@ -646,26 +919,31 @@ function subscribeToPlayer() {
         renderReveal();
 
       },
-      error => console.error(error.code)
+
+      error => {
+
+        if (version !== modeVersion) return;
+
+        controlReady = false;
+        renderReveal();
+
+        console.error(error.code);
+
+      }
     )
 
   );
 
 
-  const activityRef = collection(
-    db,
-    "players",
-    playerId,
-    "activity"
-  );
-
   listeners.push(
 
     onSnapshot(
-      activityRef,
+      collection(db, "players", playerId,
+                 "activity"),
+
       snapshot => {
 
-        if (playerId !== selectedPlayer) return;
+        if (version !== modeVersion) return;
 
         const entries = snapshot.docs.map(
           item => item.data()
@@ -673,14 +951,17 @@ function subscribeToPlayer() {
 
         entries.sort(
           (a, b) =>
-            (b.createdAt?.seconds || 0)
-            - (a.createdAt?.seconds || 0)
+            timestampMs(b.createdAt)
+            - timestampMs(a.createdAt)
         );
 
         renderActivity(entries);
 
       },
+
       error => {
+
+        if (version !== modeVersion) return;
 
         $("activityLog").textContent =
           "Unable to load chronicles.";
@@ -740,8 +1021,7 @@ function renderPlayer(player) {
     + "/5";
 
   $("currentQuest").textContent =
-    player?.currentQuest
-    || "No active quest yet.";
+    player?.currentQuest || "No active quest yet.";
 
   $("signGrid").innerHTML = signs.map(sign => `
 
@@ -761,95 +1041,640 @@ function renderPlayer(player) {
 }
 
 
-// SEND MESSAGES
+// ALERT CATEGORY AND SHUFFLE
 
-async function sendMessage(message) {
+function selectCategory(category) {
 
-  if (!isSorceress()) return;
+  selectedCategory = category;
+
+  const options = alertMessages[category];
+
+  alertIndex = Math.floor(
+    Math.random() * options.length
+  );
+
+  const lastSent =
+    lastSentAlerts[selectedPlayer + category];
+
+  if (options[alertIndex] === lastSent) {
+    alertIndex = (alertIndex + 1) % options.length;
+  }
+
+  document.querySelectorAll(".alert-category")
+    .forEach(button => {
+
+      button.classList.toggle(
+        "active",
+        button.dataset.category === category
+      );
+
+    });
+
+  renderAlertPreview();
+
+}
+
+
+function renderAlertPreview() {
+
+  $("alertCategoryName").textContent =
+    categoryNames[selectedCategory];
+
+  $("alertPreview").textContent =
+    alertMessages[selectedCategory][alertIndex];
+
+}
+
+
+function shuffleAlert() {
+
+  const options =
+    alertMessages[selectedCategory];
+
+  const lastSent =
+    lastSentAlerts[
+      selectedPlayer + selectedCategory
+    ];
+
+  const candidates = options
+    .map((text, index) => ({text, index}))
+    .filter(item =>
+      item.index !== alertIndex
+      && item.text !== lastSent
+    );
+
+  if (candidates.length) {
+
+    alertIndex = candidates[
+      Math.floor(Math.random() * candidates.length)
+    ].index;
+
+  }
+
+  renderAlertPreview();
+
+}
+
+
+document.querySelectorAll(".alert-category")
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => selectCategory(button.dataset.category)
+    );
+
+  });
+
+
+$("shuffleAlert").addEventListener(
+  "click",
+  shuffleAlert
+);
+
+
+// SEND POPUP ALERTS
+
+async function sendAlert(message, category) {
+
+  if (!isSorceress()) return false;
 
   message = message.trim();
 
-  if (!message) return;
+  if (!message || message.length > 500) {
+    return false;
+  }
 
   const target = selectedPlayer;
   const mode = selectedMode;
+  const version = modeVersion;
 
   if (!playerData) {
 
     $("messageFeedback").textContent =
       "The Witcher has not entered the game yet.";
 
-    return;
+    return false;
 
   }
 
   if (
     mode === "live" &&
-    !confirm("Send this message to Lord Tare?")
+    !confirm("Send this alert to Lord Tare?")
   ) {
-    return;
+    return false;
   }
+
+  $("sendAlert").disabled = true;
+  $("sendCustom").disabled = true;
 
   try {
 
     await addDoc(
 
-      collection(
-        db,
-        "players",
-        target,
-        "messages"
-      ),
+      collection(db, "players", target, "messages"),
 
       {
         text: message,
         sender: "The Sorceress",
+        category: category,
         createdAt: serverTimestamp()
       }
 
     );
 
-    if (target === selectedPlayer) {
+    if (version === modeVersion) {
 
       $("messageFeedback").textContent =
-        "Message recorded in "
-        + mode.toUpperCase()
-        + " journal.";
-
-      $("customMessage").value = "";
+        "Alert sent in " + mode.toUpperCase() + " mode.";
 
     }
 
+    return true;
+
   } catch (error) {
 
-    $("messageFeedback").textContent =
-      "Message could not be sent.";
+    if (version === modeVersion) {
+
+      $("messageFeedback").textContent =
+        "Alert could not be sent.";
+
+    }
 
     console.error(error.code);
+
+    return false;
+
+  } finally {
+
+    $("sendAlert").disabled = false;
+    $("sendCustom").disabled = false;
 
   }
 
 }
 
 
-document.querySelectorAll("[data-message]")
-  .forEach(button => {
+$("sendAlert").addEventListener(
+  "click",
+  async () => {
 
-    button.addEventListener(
-      "click",
-      () => sendMessage(button.dataset.message)
-    );
+    const category = selectedCategory;
+    const target = selectedPlayer;
+    const version = modeVersion;
 
-  });
+    const message =
+      alertMessages[category][alertIndex];
+
+    const sent = await sendAlert(message, category);
+
+    if (sent) {
+
+      lastSentAlerts[target + category] = message;
+
+      if (
+        version === modeVersion &&
+        category === selectedCategory
+      ) {
+        shuffleAlert();
+      }
+
+    }
+
+  }
+);
 
 
 $("sendCustom").addEventListener(
   "click",
-  () => sendMessage($("customMessage").value)
+  async () => {
+
+    const version = modeVersion;
+    const message = $("customMessage").value;
+
+    const sent = await sendAlert(message, "custom");
+
+    if (
+      sent &&
+      version === modeVersion &&
+      $("customMessage").value === message
+    ) {
+      $("customMessage").value = "";
+    }
+
+  }
 );
 
 
-// FINAL REVELATION CONTROL
+// THE RAVEN - REAL-TIME CHAT
+
+function subscribeToChat(version) {
+
+  const playerId = selectedPlayer;
+
+  listeners.push(
+
+    onSnapshot(
+
+      collection(db, "players", playerId, "chat"),
+
+      snapshot => {
+
+        if (version !== modeVersion) return;
+
+        chatMessages = snapshot.docs.map(
+          item => ({
+            ...item.data(),
+            id: item.id
+          })
+        );
+
+        chatMessages.sort(
+          (a, b) =>
+            (timestampMs(a.createdAt) || Infinity)
+            - (timestampMs(b.createdAt) || Infinity)
+            || a.id.localeCompare(b.id)
+        );
+
+        chatReady = true;
+
+        renderChat();
+        updateUnread();
+        markChatRead();
+
+      },
+
+      error => {
+
+        if (version !== modeVersion) return;
+
+        chatReady = false;
+
+        $("chatFeedback").textContent =
+          "The Raven cannot be reached.";
+
+        console.error(error.code);
+
+      }
+
+    )
+
+  );
+
+
+  listeners.push(
+
+    onSnapshot(
+
+      doc(db, "players", playerId,
+          "receipts", "sorceress"),
+
+      snapshot => {
+
+        if (version !== modeVersion) return;
+
+        sorceressReadAt = timestampMs(
+          snapshot.data()?.lastReadAt
+        );
+
+        receiptReady = true;
+
+        updateUnread();
+        markChatRead();
+
+      },
+
+      error => console.error(error.code)
+
+    )
+
+  );
+
+
+  listeners.push(
+
+    onSnapshot(
+
+      doc(db, "players", playerId,
+          "receipts", "witcher"),
+
+      snapshot => {
+
+        if (version !== modeVersion) return;
+
+        witcherReadAt = timestampMs(
+          snapshot.data()?.lastReadAt
+        );
+
+        renderChat();
+
+      },
+
+      error => console.error(error.code)
+
+    )
+
+  );
+
+}
+
+
+// RENDER CHAT
+
+function renderChat() {
+
+  const container = $("chatMessages");
+
+  const nearBottom =
+    container.scrollHeight
+    - container.scrollTop
+    - container.clientHeight < 80;
+
+  container.replaceChildren();
+
+  if (!chatMessages.length) {
+
+    const empty = document.createElement("p");
+
+    empty.className = "subtitle";
+
+    empty.textContent =
+      "No ravens have arrived. Send the first one.";
+
+    container.append(empty);
+
+    return;
+
+  }
+
+  const ownMessages = chatMessages.filter(
+    message => message.sender === "sorceress"
+  );
+
+  const latestOwn =
+    ownMessages[ownMessages.length - 1];
+
+  chatMessages.forEach(message => {
+
+    const own = message.sender === "sorceress";
+
+    const bubble = document.createElement("div");
+
+    bubble.className =
+      "chat-bubble "
+      + (own ? "sorceress" : "witcher");
+
+    const sender = document.createElement("p");
+
+    sender.className = "chat-sender";
+
+    sender.textContent = own
+      ? "The Sorceress"
+      : selectedMode === "test"
+        ? "Lord Test"
+        : "Lord Tare";
+
+    const text = document.createElement("p");
+
+    text.className = "chat-text";
+    text.textContent = message.text || "";
+
+    const time = document.createElement("p");
+
+    time.className = "chat-time";
+
+    const sentAt = timestampMs(message.createdAt);
+
+    time.textContent = sentAt
+      ? new Date(sentAt).toLocaleTimeString(
+          "en-GB",
+          {hour: "2-digit", minute: "2-digit"}
+        )
+      : "Sending...";
+
+    if (own && message.id === latestOwn?.id) {
+
+      time.textContent += sentAt
+        ? witcherReadAt >= sentAt
+          ? " · Seen"
+          : " · Sent"
+        : "";
+
+    }
+
+    bubble.append(sender, text, time);
+    container.append(bubble);
+
+  });
+
+  if (nearBottom) {
+    container.scrollTop = container.scrollHeight;
+  }
+
+  $("ravenStatus").textContent =
+    "Private correspondence · " + selectedMode.toUpperCase();
+
+}
+
+
+// UNREAD CHAT MESSAGES
+
+function unreadCount() {
+
+  return chatMessages.filter(
+    message =>
+      message.sender === "witcher"
+      && timestampMs(message.createdAt) > sorceressReadAt
+  ).length;
+
+}
+
+
+function updateUnread() {
+
+  const count = unreadCount();
+
+  $("unreadBadge").hidden = count === 0;
+
+  $("unreadBadge").textContent = count;
+
+}
+
+
+async function markChatRead() {
+
+  if (!isSorceress()) return;
+
+  if (!chatReady || !receiptReady) return;
+
+  if ($("chatPanel").hidden) return;
+
+  if (document.visibilityState !== "visible") return;
+
+  if (markingRead || unreadCount() === 0) return;
+
+  const box = $("chatMessages");
+
+  const nearBottom =
+    box.scrollHeight
+    - box.scrollTop
+    - box.clientHeight < 80;
+
+  if (!nearBottom) return;
+
+  const target = selectedPlayer;
+  const version = modeVersion;
+
+  markingRead = true;
+
+  try {
+
+    await setDoc(
+
+      doc(db, "players", target,
+          "receipts", "sorceress"),
+
+      {
+        lastReadAt: serverTimestamp()
+      }
+
+    );
+
+  } catch (error) {
+
+    console.error(error.code);
+
+  } finally {
+
+    if (version === modeVersion) {
+      markingRead = false;
+    }
+
+  }
+
+}
+
+
+$("toggleChat").addEventListener(
+  "click",
+  () => {
+
+    const panel = $("chatPanel");
+
+    panel.hidden = !panel.hidden;
+
+    $("toggleChat").textContent =
+      panel.hidden
+        ? "Open correspondence"
+        : "Close correspondence";
+
+    $("toggleChat").setAttribute(
+      "aria-expanded",
+      String(!panel.hidden)
+    );
+
+    if (!panel.hidden) {
+
+      $("chatMessages").scrollTop =
+        $("chatMessages").scrollHeight;
+
+      markChatRead();
+
+    }
+
+  }
+);
+
+
+$("chatMessages").addEventListener(
+  "scroll",
+  markChatRead
+);
+
+
+document.addEventListener(
+  "visibilitychange",
+  markChatRead
+);
+
+
+// SEND CHAT MESSAGE
+
+$("chatForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    if (!isSorceress()) return;
+
+    const text = $("chatInput").value.trim();
+
+    if (!text || text.length > 1000) return;
+
+    const target = selectedPlayer;
+    const version = modeVersion;
+
+    if (!playerData) {
+
+      $("chatFeedback").textContent =
+        "The Witcher has not entered the game yet.";
+
+      return;
+
+    }
+
+    $("chatSendButton").disabled = true;
+
+    $("chatFeedback").textContent = "";
+
+    try {
+
+      await addDoc(
+
+        collection(db, "players", target, "chat"),
+
+        {
+          text: text,
+          sender: "sorceress",
+          createdAt: serverTimestamp()
+        }
+
+      );
+
+      if (version === modeVersion) {
+
+        if ($("chatInput").value.trim() === text) {
+          $("chatInput").value = "";
+        }
+
+        $("chatMessages").scrollTop =
+          $("chatMessages").scrollHeight;
+
+      }
+
+    } catch (error) {
+
+      if (version === modeVersion) {
+
+        $("chatFeedback").textContent =
+          "The raven failed to depart. Try again.";
+
+      }
+
+      console.error(error.code);
+
+    } finally {
+
+      $("chatSendButton").disabled = false;
+
+    }
+
+  }
+);
+
+
+// FINAL REVELATION
 
 function hasAllSigns() {
 
@@ -869,13 +1694,15 @@ function hasAllSigns() {
 function renderReveal() {
 
   $("revealButton").disabled =
-    !hasAllSigns() || revealActive;
+    !controlReady || !hasAllSigns() || revealActive;
 
-  $("revealStatus").textContent = revealActive
-    ? "Revelation activated"
-    : hasAllSigns()
-      ? "All Signs acquired. Awaiting your command."
-      : "Locked — Five Signs required.";
+  $("revealStatus").textContent = !controlReady
+    ? "Awaiting control records..."
+    : revealActive
+      ? "Revelation activated"
+      : hasAllSigns()
+        ? "All Signs acquired. Awaiting your command."
+        : "Locked — Five Signs required.";
 
 }
 
@@ -886,11 +1713,13 @@ $("revealButton").addEventListener(
 
     if (
       !isSorceress()
+      || !controlReady
       || !hasAllSigns()
       || revealActive
     ) return;
 
     const target = selectedPlayer;
+    const version = modeVersion;
 
     if (
       !confirm(
@@ -900,31 +1729,34 @@ $("revealButton").addEventListener(
       )
     ) return;
 
+    $("revealButton").disabled = true;
+
     try {
 
       await setDoc(
 
-        doc(
-          db,
-          "players",
-          target,
-          "controls",
-          "game"
-        ),
+        doc(db, "players", target,
+            "controls", "game"),
 
         {
           revealActive: true,
           revealedAt: serverTimestamp()
         },
 
-        { merge: true }
+        {merge: true}
 
       );
 
     } catch (error) {
 
-      $("revealStatus").textContent =
-        "Revelation could not be activated.";
+      if (version === modeVersion) {
+
+        renderReveal();
+
+        $("revealStatus").textContent =
+          "Revelation could not be activated.";
+
+      }
 
       console.error(error.code);
 
@@ -944,8 +1776,7 @@ function renderActivity(entries) {
 
   if (!entries.length) {
 
-    log.textContent =
-      "The chronicles are silent.";
+    log.textContent = "The chronicles are silent.";
 
     return;
 
@@ -954,7 +1785,6 @@ function renderActivity(entries) {
   entries.slice(0, 30).forEach(entry => {
 
     const item = document.createElement("div");
-
     item.className = "activity-item";
 
     const description = document.createElement("p");
@@ -971,7 +1801,6 @@ function renderActivity(entries) {
       .toLocaleString() || "";
 
     item.append(description, time);
-
     log.append(item);
 
   });
@@ -979,13 +1808,14 @@ function renderActivity(entries) {
 }
 
 
-// ADMIN LOGOUT
+// LOGOUT
 
 $("adminLogout").addEventListener(
   "click",
   async () => {
 
     clearListeners();
+    modeVersion++;
 
     await signOut(auth);
 
