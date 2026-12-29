@@ -14,8 +14,11 @@ import {
   unlockNextQuest
 } from "./quest-engine.js";
 import { resetTestGame } from "./test-reset.js";
-export function mountGameMaster() {
-
+export function mountGameMaster({
+  isContractBusy = () => false,
+  beforeReset = () => {},
+  afterReset = () => {}
+} = {}) {
   const $ = id => document.getElementById(id);
 
   const section = document.createElement("section");
@@ -184,11 +187,12 @@ $("gmResetSection").hidden =
 $("gmReset").disabled =
   !available
   || mode !== "test"
-  || playerId !== USERS.test;
+  || playerId !== USERS.test
+  || isContractBusy();
 
-$("testMode").disabled = resetting;
-$("liveMode").disabled = resetting;
-$("adminLogout").disabled = resetting;
+$("testMode").disabled = resetting || busy;
+$("liveMode").disabled = resetting || busy;
+$("adminLogout").disabled = resetting || busy;
 
     $("gmMode").textContent =
       mode.toUpperCase() + " MODE";
@@ -675,8 +679,9 @@ $("gmReset").addEventListener(
       || playerId !== USERS.test
       || !ready
       || busy
-      || resetting
-    ) return;
+|| resetting
+|| isContractBusy()
+) return;
 
 
     const confirmation = prompt(
@@ -692,11 +697,16 @@ $("gmReset").addEventListener(
     );
 
     if (confirmation !== "RESET") return;
+if (isContractBusy()) {
+  feedback("Wait for contract processing to finish.");
+  return;
+}
 
+   resetting = true;
 
-    resetting = true;
+beforeReset();
 
-    version++;
+version++;
 
     clearListeners();
 
@@ -742,15 +752,17 @@ $("gmReset").addEventListener(
         + (error.code || error.message)
       );
 
-    } finally {
+  } finally {
 
-      resetting = false;
+  resetting = false;
 
-      $("adminDashboard").inert = false;
+  afterReset();
 
-      render();
+  $("adminDashboard").inert = false;
 
-    }
+  render();
+
+}
 
   }
 
@@ -770,11 +782,15 @@ $("gmReset").addEventListener(
 
   );
 
-  return {
+ return {
 
-    connect,
+  connect,
 
-    disconnect() {
+  isBusy: () => busy || resetting,
+
+  refresh: render,
+
+  disconnect() {
 
       version++;
 
