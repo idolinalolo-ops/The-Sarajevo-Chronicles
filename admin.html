@@ -598,7 +598,11 @@ import {
 
 import { mountGameMaster } from "./game-master.js";
 import { mountContractMaster } from "./contract-master.js";
-const contractMaster = mountContractMaster();
+const contractMaster = mountContractMaster({
+
+  onBusyChange: () => gameMaster.refresh()
+
+});
 
 const gameMaster = mountGameMaster({
 
