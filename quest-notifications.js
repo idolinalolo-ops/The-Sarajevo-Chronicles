@@ -757,8 +757,6 @@ function renderContractReward(data) {
 
 function showNextNotification() {
 
-function showNextNotification() {
-
   if (
     isPlaying ||
     !notificationQueue.length ||
