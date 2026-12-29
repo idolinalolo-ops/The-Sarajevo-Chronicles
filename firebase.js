@@ -33,7 +33,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const USERS = {
-  admin: "ih08bwh0V6ZYGtiSjhgi07bwxLx2",
+  admin: "CFZjX7jv29VNKIzXec7cS9CHEZq1",
   witcher: "iiwV3eZ5lJQa8OjOGcS0MNlFuPr1",
   test: "26G9VbWoxfS9Ij5cr0AhH7ML2Cd2"
 };
