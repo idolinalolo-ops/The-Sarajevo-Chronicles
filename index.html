@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>The Sarajevo Chronicles</title>
 <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="final-revelation.css">
 
 <style>
 .game-screen {
@@ -908,7 +909,9 @@ import { renderCharacterStats } from "./character-stats.js";
   isQuestNotificationBusy,
   resumeQuestNotifications
 } from "./quest-notifications.js";
-
+import {
+  mountFinalRevelation
+} from "./final-revelation.js";
 const SYSTEM_NOTIFICATION_CATEGORIES = new Set([
   "quest_completed",
   "quest_unlocked",
@@ -921,6 +924,7 @@ const SYSTEM_NOTIFICATION_CATEGORIES = new Set([
 document.addEventListener("click", enableQuestSound);
 const questJournal = mountQuestJournal();
   const contractJournal = mountContractJournal();
+  const finalRevelation = mountFinalRevelation();
 const $ = id => document.getElementById(id);
 
 const signs = [
@@ -1055,6 +1059,7 @@ function clearSession() {
     disconnectQuestNotifications();
     questJournal.disconnect();
   contractJournal.disconnect();
+  finalRevelation.disconnect();
   listeners.forEach(unsubscribe => unsubscribe());
 
   listeners = [];
@@ -1211,6 +1216,7 @@ subscribeToAlerts(user.uid, version);
 subscribeToChat(user.uid, version);
 questJournal.connect(user.uid);
 contractJournal.connect(user.uid);
+    finalRevelation.connect(user.uid);
   } catch (error) {
 
     if (version !== sessionVersion) return;
@@ -1748,7 +1754,8 @@ function showNextAlert() {
   if (currentNotification) return;
   if (!alertQueue.length) return;
   if (!currentPlayerId) return;
-   if (isQuestNotificationBusy()) return;
+  if (isQuestNotificationBusy()) return;
+  if (finalRevelation.isActive()) return;
 
   currentNotification = alertQueue.shift();
 
@@ -1786,7 +1793,9 @@ $("acknowledgeMessage").addEventListener(
     renderAlerts();
     resumeQuestNotifications();
     showNextAlert();
-
+document.dispatchEvent(
+  new CustomEvent("witcher:alerts-idle")
+);
     if (!currentNotification) {
 
       $("openAlerts").focus();
