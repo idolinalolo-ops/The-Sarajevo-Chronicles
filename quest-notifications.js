@@ -192,6 +192,126 @@ const STYLES = `
   to { transform: scaleX(0); }
 }
 
+.wn-artefact {
+  position: relative;
+  padding: 20px 0;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(178,154,112,.16),
+    transparent 70%
+  );
+}
+
+.wn-sign-image {
+  display: block;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin: 10px auto 24px;
+  filter:
+    brightness(0)
+    saturate(100%)
+    invert(75%)
+    sepia(25%);
+  animation:
+    wn-sign-reveal 1.6s ease both,
+    wn-sign-glow 3s 1.6s ease-in-out infinite;
+}
+
+.wn-sign-name {
+  font-size: 30px;
+  letter-spacing: 6px;
+  color: #e6d7b9;
+  margin: 12px 0;
+  animation: wn-reward-in .8s .6s both;
+}
+
+.wn-sign-quote {
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.7;
+  color: #b29a70;
+  animation: wn-reward-in .8s .9s both;
+}
+
+.wn-sign-progress {
+  border-top: 1px solid rgba(178,154,112,.3);
+  padding-top: 18px;
+  margin-top: 12px;
+}
+
+.wn-sign-diamonds {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px 0 8px;
+}
+
+.wn-sign-diamond {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #74654c;
+  transform: rotate(45deg);
+}
+
+.wn-sign-diamond.acquired {
+  background: #b29a70;
+  border-color: #b29a70;
+  box-shadow: 0 0 12px #b29a7088;
+}
+
+.wn-final-sign {
+  margin-top: 20px;
+  font-size: 17px;
+  letter-spacing: 3px;
+  color: #e6d7b9;
+  animation: wn-reward-in 1s 1.5s both;
+}
+
+@keyframes wn-sign-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(.4) rotate(-15deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wn-sign-glow {
+  0%, 100% {
+    filter:
+      brightness(0)
+      saturate(100%)
+      invert(75%)
+      sepia(25%)
+      drop-shadow(0 0 5px #b29a7055);
+  }
+  50% {
+    filter:
+      brightness(0)
+      saturate(100%)
+      invert(75%)
+      sepia(25%)
+      drop-shadow(0 0 22px #d8bd85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wn-sign-image,
+  .wn-sign-name,
+  .wn-sign-quote,
+  .wn-final-sign {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wn-notification,
   .wn-reward,
@@ -436,11 +556,13 @@ export function queueQuestNotification(
   if (!activePlayer || !id || !data) return;
 
   const supported = [
-    "quest_completed",
-    "quest_unlocked",
-    "quest_updated",
-    "item_acquired"
-  ];
+  "quest_completed",
+  "quest_unlocked",
+  "quest_updated",
+  "item_acquired",
+  "contract_discovered",
+  "contract_completed"
+];
 
   if (!supported.includes(data.category)) {
 
@@ -520,16 +642,13 @@ function showNextNotification() {
     data.category === "quest_completed";
 
   const titles = {
-
-    quest_completed: "Quest Completed",
-
-    quest_unlocked: "New Quest",
-
-    quest_updated: "Quest Updated",
-
-    item_acquired: "Item Acquired"
-
-  };
+  quest_completed: "Quest Completed",
+  quest_unlocked: "New Quest",
+  quest_updated: "Quest Updated",
+  item_acquired: "Item Acquired",
+  contract_discovered: "New Contract Discovered",
+  contract_completed: "Hidden Contract Completed"
+};
 
 
   // ORNAMENT
@@ -572,6 +691,7 @@ function showNextNotification() {
       "div",
       "wn-title",
       data.questTitle ||
+      data.contractTitle ||
       data.itemTitle ||
       data.text ||
       ""
