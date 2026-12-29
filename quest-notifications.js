@@ -615,6 +615,133 @@ function rewardRow(label, value, negative) {
 
 }
 
+function renderContractReward(data) {
+
+  const validSigns = [
+    "aard",
+    "axii",
+    "igni",
+    "quen",
+    "yrden"
+  ];
+
+  const sign = String(
+    data.sign || ""
+  ).toLowerCase();
+
+  const artefact = element(
+    "div",
+    "wn-artefact"
+  );
+
+  if (validSigns.includes(sign)) {
+
+    const image = element(
+      "img",
+      "wn-sign-image"
+    );
+
+    image.src = "assets/" + sign + ".png";
+    image.alt = sign.toUpperCase();
+
+    artefact.appendChild(image);
+
+  }
+
+  artefact.appendChild(
+    element(
+      "div",
+      "wn-eyebrow",
+      "Ancient Artefact Acquired"
+    )
+  );
+
+  artefact.appendChild(
+    element(
+      "div",
+      "wn-sign-name",
+      sign.toUpperCase()
+    )
+  );
+
+  if (data.quote) {
+
+    artefact.appendChild(
+      element(
+        "div",
+        "wn-sign-quote",
+        data.quote
+      )
+    );
+
+  }
+
+  const collected = Math.min(
+    5,
+    Math.max(
+      0,
+      Number(data.signsCollected) || 0
+    )
+  );
+
+  const progress = element(
+    "div",
+    "wn-sign-progress"
+  );
+
+  progress.appendChild(
+    element(
+      "div",
+      "wn-eyebrow",
+      "Signs Collected · " + collected + "/5"
+    )
+  );
+
+  const diamonds = element(
+    "div",
+    "wn-sign-diamonds"
+  );
+
+  for (let i = 0; i < 5; i++) {
+
+    const diamond = element(
+      "span",
+      "wn-sign-diamond"
+      + (i < collected ? " acquired" : "")
+    );
+
+    diamonds.appendChild(diamond);
+
+  }
+
+  progress.appendChild(diamonds);
+
+  artefact.appendChild(progress);
+
+  if (collected === 5) {
+
+    artefact.appendChild(
+      element(
+        "div",
+        "wn-final-sign",
+        "Destiny awaits."
+      )
+    );
+
+    artefact.appendChild(
+      element(
+        "div",
+        "wn-flavor",
+        "Five Signs. One mystery remains."
+      )
+    );
+
+  }
+
+  return artefact;
+
+}
+
 
 // RENDER NOTIFICATION
 
@@ -640,6 +767,11 @@ function showNextNotification() {
 
   const completed =
     data.category === "quest_completed";
+  const contractCompleted =
+  data.category === "contract_completed";
+
+const contractDiscovered =
+  data.category === "contract_discovered";
 
   const titles = {
   quest_completed: "Quest Completed",
@@ -667,8 +799,7 @@ function showNextNotification() {
     element(
       "span",
       "",
-      completed ? "✓" : "✦"
-    )
+(completed || contractCompleted) ? "✓" : "✦"    )
   );
 
   ornament.appendChild(diamond);
@@ -697,7 +828,27 @@ function showNextNotification() {
       ""
     )
   );
+// HIDDEN CONTRACT REWARDS
 
+if (contractCompleted) {
+
+  notification.appendChild(
+    renderContractReward(data)
+  );
+
+}
+
+if (contractDiscovered) {
+
+  notification.appendChild(
+    element(
+      "div",
+      "wn-flavor",
+      "A new mystery awaits."
+    )
+  );
+
+}
 
   // COMPLETION REWARDS
 
@@ -854,11 +1005,11 @@ function showNextNotification() {
 
   markAsSeen(id);
 
-  if (completed) {
+ if (completed || contractCompleted) {
 
-    playQuestSound();
+  playQuestSound();
 
-  }
+}
 
 
   // AUTOMATIC DISMISSAL
