@@ -904,14 +904,18 @@ import { renderCharacterStats } from "./character-stats.js";
   enableQuestSound,
   connectQuestNotifications,
   disconnectQuestNotifications,
-  queueQuestNotification
+  queueQuestNotification,
+  isQuestNotificationBusy,
+  resumeQuestNotifications
 } from "./quest-notifications.js";
 
 const SYSTEM_NOTIFICATION_CATEGORIES = new Set([
   "quest_completed",
   "quest_unlocked",
   "quest_updated",
-  "item_acquired"
+  "item_acquired",
+  "contract_discovered",
+  "contract_completed"
 ]);
 
 document.addEventListener("click", enableQuestSound);
@@ -1730,12 +1734,21 @@ function renderAlerts() {
 
 
 // ALERT POPUP
+document.addEventListener(
+  "witcher:notifications-idle",
+  () => {
 
+    showNextAlert();
+
+  }
+);
+  
 function showNextAlert() {
 
   if (currentNotification) return;
   if (!alertQueue.length) return;
   if (!currentPlayerId) return;
+   if (isQuestNotificationBusy()) return;
 
   currentNotification = alertQueue.shift();
 
@@ -1771,6 +1784,7 @@ $("acknowledgeMessage").addEventListener(
     $("gameScreen").inert = false;
 
     renderAlerts();
+    resumeQuestNotifications();
     showNextAlert();
 
     if (!currentNotification) {
