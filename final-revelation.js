@@ -21,8 +21,10 @@ const SIGNS = [
 ];
 
 
-export function mountFinalRevelation() {
-
+export function mountFinalRevelation({
+  areAlertsReady = () => false
+} = {}) {
+  
   let playerId = null;
   let player = null;
   let control = null;
@@ -129,6 +131,7 @@ export function mountFinalRevelation() {
   function canStart() {
 
     if (!isAuthorized()) return false;
+      if (!areAlertsReady()) return false;
 
     if (isQuestNotificationBusy()) {
       return false;
@@ -668,10 +671,19 @@ export function mountFinalRevelation() {
     closeButton.type = "button";
 
     closeButton.addEventListener(
-      "click",
-      closeOverlay
+  "click",
+  () => {
+
+    closeOverlay();
+
+    document.dispatchEvent(
+      new CustomEvent(
+        "witcher:final-revelation-closed"
+      )
     );
 
+  }
+);
     content.append(
       entrance(
         element(
@@ -751,19 +763,31 @@ export function mountFinalRevelation() {
 
     if (!isAuthorized()) {
 
-      if (started) {
+  if (started) {
 
-        version++;
-        started = false;
-        loading = false;
+    version++;
+    started = false;
+    loading = false;
 
-        closeOverlay();
+    const wasActive = Boolean(overlay);
 
-      }
+    closeOverlay();
 
-      return;
+    if (wasActive) {
+
+      document.dispatchEvent(
+        new CustomEvent(
+          "witcher:final-revelation-closed"
+        )
+      );
 
     }
+
+  }
+
+  return;
+
+}
 
     if (started || !canStart()) return;
 
