@@ -1,21 +1,299 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-
 <title>The Sarajevo Chronicles</title>
-
 <link rel="stylesheet" href="style.css">
 
 <style>
+.game-screen {
+  padding-bottom: 115px;
+}
+
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.game-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-brand img {
+  width: 45px;
+  filter: brightness(0) saturate(100%)
+          invert(75%) sepia(25%);
+}
+
+.game-brand .eyebrow {
+  font-size: 9px;
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-button {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+}
+
+.icon-button svg,
+.nav-button svg {
+  width: 23px;
+  height: 23px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.counter {
+  position: absolute;
+  right: -5px;
+  top: -6px;
+  background: #b29a70;
+  color: #211d17;
+  border-radius: 20px;
+  min-width: 18px;
+  padding: 3px;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 100;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #211d17;
+  border-top: 1px solid #b29a70;
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+  box-shadow: 0 -5px 25px rgba(0,0,0,.25);
+}
+
+.nav-button {
+  border: none;
+  background: transparent;
+  padding: 10px 2px;
+  color: #b29a70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  letter-spacing: .5px;
+}
+
+.nav-button.active {
+  color: #e6d7b9;
+  background: #40372a;
+}
+
+.tab-panel {
+  animation: fadeIn .25s ease;
+}
+
+.profile-grid,
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.profile-grid .eyebrow,
+.reward-grid .eyebrow {
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.profile-grid h3 {
+  font-size: 15px;
+}
+
+.quest-card {
+  border: 1px solid rgba(178,154,112,.3);
+  background: rgba(20,17,12,.2);
+  padding: 18px;
+  margin: 12px 0;
+}
+
+.quest-card.locked {
+  opacity: .55;
+}
+
+.quest-card h3 {
+  font-size: 15px;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.inventory-sign {
+  border: 1px solid #74654c;
+  background: rgba(20,17,12,.3);
+  text-align: center;
+  padding: 15px 5px;
+}
+
+.inventory-sign img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: brightness(0) invert(80%);
+  opacity: .18;
+}
+
+.inventory-sign.acquired img {
+  opacity: 1;
+  filter: brightness(0) saturate(100%)
+          invert(75%) sepia(25%);
+}
+
+.inventory-sign p {
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.inventory-sign small {
+  font-size: 10px;
+  color: #b29a70;
+}
+
+.message-item {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(178,154,112,.25);
+}
+
+.message-item:last-child {
+  border-bottom: none;
+}
+
+.message-text {
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message-time {
+  color: #b29a70;
+  font-size: 10px;
+  opacity: .8;
+}
+
+.chat-messages {
+  height: 48dvh;
+  min-height: 160px;
+  max-height: 420px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 2px;
+  margin: 15px 0;
+  border-top: 1px solid #74654c;
+  border-bottom: 1px solid #74654c;
+  overscroll-behavior: contain;
+}
+
+.chat-bubble {
+  max-width: 86%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid rgba(178,154,112,.2);
+  border-radius: 9px;
+}
+
+.chat-bubble.witcher {
+  align-self: flex-end;
+  background: #514431;
+}
+
+.chat-bubble.sorceress {
+  align-self: flex-start;
+  background: #30291f;
+}
+
+.chat-sender {
+  color: #b29a70;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 0 0 7px;
+}
+
+.chat-text {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-time {
+  font-size: 10px;
+  color: #b29a70;
+  text-align: right;
+  margin: 8px 0 0;
+}
+
+.chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-form textarea {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #211d17;
+  color: #e6d7b9;
+  border: 1px solid #74654c;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px;
+  resize: vertical;
+  min-height: 48px;
+}
+
+.chat-form button {
+  width: auto;
+  padding: 15px 12px;
+  font-size: 11px;
+}
 
 .notification-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(10, 8, 5, .85);
+  background: rgba(10,8,5,.85);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -34,7 +312,7 @@
   padding: 28px;
   text-align: center;
   box-shadow: 0 0 35px rgba(178,154,112,.15);
-  animation: fadeIn .5s ease;
+  animation: fadeIn .4s ease;
 }
 
 .notification-wolf {
@@ -46,7 +324,6 @@
 .notification-title {
   font-size: 21px;
   line-height: 1.5;
-  color: #e6d7b9;
 }
 
 .notification-message {
@@ -63,59 +340,27 @@
   margin: 20px 0;
 }
 
-.message-section {
-  margin-top: 24px;
-}
+@media(max-width: 420px) {
+  .game-screen {
+    padding: 14px 14px 110px;
+  }
 
-.message-item {
-  padding: 15px 0;
-  border-bottom: 1px solid rgba(178,154,112,.25);
+  .game-screen .frame {
+    padding: 17px;
+  }
 }
-
-.message-item:last-child {
-  border-bottom: none;
-}
-
-.message-text {
-  font-size: 15px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.message-time {
-  color: #b29a70;
-  font-size: 11px;
-  opacity: .75;
-}
-
-.message-count {
-  display: inline-block;
-  border: 1px solid #b29a70;
-  padding: 4px 8px;
-  margin-left: 8px;
-  font-size: 11px;
-}
-
-.journal-button {
-  margin-top: 20px;
-}
-
 </style>
-
 </head>
 
 <body>
 
-
-<!-- LOGIN SCREEN -->
+<!-- LOGIN -->
 
 <main id="loginScreen" class="screen login-screen">
 
   <div class="frame">
 
     <header class="brand">
-
       <img src="assets/wolf.png"
            class="wolf-logo"
            alt="School of the Wolf">
@@ -125,7 +370,6 @@
       <h1>The Sarajevo<br>Chronicles</h1>
 
       <p class="eyebrow">XIX · II · MMXXVII</p>
-
     </header>
 
     <hr>
@@ -137,26 +381,21 @@
     <form id="loginForm">
 
       <div class="name-row">
-
         <span>Lord</span>
-
         <input id="witcherName"
                placeholder="Your name"
                aria-label="Your name"
                autocomplete="off"
+               maxlength="40"
                required>
-
       </div>
 
       <div class="name-row">
-
         <span>of</span>
-
         <input id="homeland"
                placeholder="Your homeland"
                aria-label="Your homeland"
                autocomplete="off">
-
       </div>
 
       <p id="homelandFeedback"
@@ -166,7 +405,6 @@
       </p>
 
       <div class="field">
-
         <label for="passphrase">
           Secret passphrase
         </label>
@@ -176,7 +414,6 @@
                placeholder="Enter your passphrase"
                autocomplete="current-password"
                required>
-
       </div>
 
       <button id="loginButton" type="submit">
@@ -198,127 +435,215 @@
 </main>
 
 
-<!-- CHARACTER PROFILE -->
+<!-- WITCHER'S JOURNAL -->
 
-<main id="gameScreen" class="screen" hidden>
+<main id="gameScreen"
+      class="screen game-screen"
+      hidden>
 
-  <header class="brand">
+  <header class="game-header">
 
-    <img src="assets/wolf.png"
-         class="wolf-logo"
-         alt="School of the Wolf"
-         style="width:70px">
+    <div class="game-brand">
 
-    <p class="eyebrow">
-      The Witcher's Journal
-    </p>
+      <img src="assets/wolf.png"
+           alt="Wolf medallion">
 
-    <p id="testBadge"
-       class="eyebrow" hidden>
-      TEST MODE
-    </p>
+      <div>
+        <p class="eyebrow">
+          The Witcher's<br>Journal
+        </p>
+
+        <p id="testBadge"
+           class="eyebrow"
+           hidden>TEST MODE</p>
+      </div>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button id="openAlerts"
+              class="icon-button"
+              aria-label="Sorceress Alerts">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+          <path d="M10 21h4"/>
+        </svg>
+
+        <span id="alertBadge"
+              class="counter"
+              hidden>0</span>
+
+      </button>
+
+      <button id="openChat"
+              class="icon-button"
+              aria-label="The Raven">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M20 4C12 1 5 7 5 15l-3 7 7-3c8 0 14-7 11-15Z"/>
+          <path d="M3 21 17 7M8 16h6M12 12V6"/>
+        </svg>
+
+        <span id="chatBadge"
+              class="counter"
+              hidden>0</span>
+
+      </button>
+
+    </div>
 
   </header>
 
-  <section class="frame">
 
-    <p class="eyebrow"
-       style="text-align:center">
-      Character Profile
-    </p>
+  <!-- CHARACTER TAB -->
 
-    <h2 id="characterName"
-        style="text-align:center">
-      Lord Tare of Doglodi
-    </h2>
+  <section id="panel-character"
+           class="tab-panel">
 
-    <hr>
+    <div class="frame">
 
-    <div style="display:flex;
-                justify-content:space-between;
-                text-align:center">
+      <p class="eyebrow"
+         style="text-align:center">
+        Character Profile
+      </p>
 
-      <div>
-        <p class="eyebrow">Level</p>
-        <h2>27</h2>
+      <h2 id="characterName"
+          style="text-align:center">
+        Lord Tare of Doglodi
+      </h2>
+
+      <hr>
+
+      <div class="profile-grid">
+
+        <div>
+          <p class="eyebrow">Level</p>
+          <h2>27</h2>
+        </div>
+
+        <div>
+          <p class="eyebrow">Class</p>
+          <h3>Witcher</h3>
+        </div>
+
+        <div>
+          <p class="eyebrow">Status</p>
+          <p>On the Path</p>
+        </div>
+
       </div>
 
-      <div>
-        <p class="eyebrow">Class</p>
-        <h3>Witcher</h3>
+      <hr>
+
+      <div id="characterStats"></div>
+
+      <hr>
+
+      <div class="reward-grid">
+
+        <div>
+          <h2 id="xpValue">0</h2>
+          <p class="eyebrow">XP</p>
+        </div>
+
+        <div>
+          <h2 id="crownsValue">0</h2>
+          <p class="eyebrow">Crowns</p>
+        </div>
+
+        <div>
+          <h2 id="signsValue">0/5</h2>
+          <p class="eyebrow">Signs</p>
+        </div>
+
       </div>
 
-      <div>
-        <p class="eyebrow">Status</p>
-        <p>On the Path</p>
-      </div>
+      <p class="subtitle">
+        Experienced monster hunter.
+        Easily distracted by food.
+      </p>
 
     </div>
 
-    <hr>
+    <div class="frame" style="margin-top:16px">
 
-    <div id="characterStats"></div>
+      <p class="eyebrow">Active Quest</p>
 
-    <hr>
+      <h3 id="activeQuest">
+        Awaiting your contract
+      </h3>
 
-    <div style="display:flex;
-                justify-content:space-around;
-                text-align:center">
-
-      <div>
-        <h2 id="xpValue">0</h2>
-        <p class="eyebrow">XP</p>
-      </div>
-
-      <div>
-        <h2 id="crownsValue">0</h2>
-        <p class="eyebrow">Crowns</p>
-      </div>
-
-      <div>
-        <h2 id="signsValue">0/5</h2>
-        <p class="eyebrow">Signs</p>
-      </div>
+      <button id="goToQuests">
+        View quest journal
+      </button>
 
     </div>
 
-    <p class="subtitle">
-      Experienced monster hunter.
-      Easily distracted by food.
+    <p class="footer-note">
+      Your quest progress is shared
+      with the Sorceress.
     </p>
+
+    <button id="logoutButton">
+      Leave the journal
+    </button>
 
   </section>
 
 
-  <!-- MESSAGE JOURNAL -->
+  <!-- QUESTS TAB -->
 
-  <button id="toggleMessages"
-          class="journal-button"
-          aria-expanded="false">
-
-    Messages from the Sorceress
-
-    <span id="messageCount"
-          class="message-count">
-      0
-    </span>
-
-  </button>
-
-  <section id="messageSection"
-           class="frame message-section"
+  <section id="panel-quests"
+           class="tab-panel"
            hidden>
 
-    <p class="eyebrow">
-      Correspondence
-    </p>
+    <div class="frame">
 
-    <h2>Messages</h2>
-
-    <div id="messageList">
+      <p class="eyebrow">The Path</p>
+      <h2>Main Quests</h2>
 
       <p class="subtitle">
-        The Sorceress remains silent.
+        Destiny is a rather persistent thing.
+      </p>
+
+      <p id="questProgress" class="eyebrow">
+        Completed · 0/5
+      </p>
+
+      <div id="questList"></div>
+
+    </div>
+
+  </section>
+
+
+  <!-- CONTRACTS TAB -->
+
+  <section id="panel-contracts"
+           class="tab-panel"
+           hidden>
+
+    <div class="frame">
+
+      <p class="eyebrow">School of the Wolf</p>
+
+      <h2>Hidden Contracts</h2>
+
+      <p class="subtitle">
+        Not every clue will find you on its own.
+      </p>
+
+      <p id="contractProgress" class="eyebrow">
+        Discovered rewards · 0/5
+      </p>
+
+      <div id="contractList"></div>
+
+      <p class="footer-note">
+        The city holds more secrets
+        than meets the eye.
       </p>
 
     </div>
@@ -326,22 +651,194 @@
   </section>
 
 
-  <p class="footer-note">
-    Your adventure is about to begin.
-  </p>
+  <!-- INVENTORY TAB -->
 
-  <p class="footer-note">
-    Your quest progress is shared with the Sorceress.
-  </p>
+  <section id="panel-inventory"
+           class="tab-panel"
+           hidden>
 
-  <button id="logoutButton">
-    Leave the journal
-  </button>
+    <div class="frame">
+
+      <p class="eyebrow">Witcher's possessions</p>
+
+      <h2>Inventory</h2>
+
+      <div class="reward-grid">
+
+        <div>
+          <h2 id="inventoryXP">0</h2>
+          <p class="eyebrow">XP</p>
+        </div>
+
+        <div>
+          <h2 id="inventoryCrowns">0</h2>
+          <p class="eyebrow">Crowns</p>
+        </div>
+
+        <div>
+          <h2 id="inventorySigns">0/5</h2>
+          <p class="eyebrow">Signs</p>
+        </div>
+
+      </div>
+
+      <hr>
+
+      <p class="eyebrow">Ancient Artefacts</p>
+
+      <div id="inventoryGrid"
+           class="inventory-grid"></div>
+
+      <p class="subtitle">
+        Collect all five Signs.
+        Their purpose shall be revealed in time.
+      </p>
+
+      <hr>
+
+      <p class="eyebrow">Other possessions</p>
+
+      <div class="quest-card">
+        <h3>Witcher's Journal</h3>
+        <p>Personal record of your journey.</p>
+      </div>
+
+      <div class="quest-card">
+        <h3>Wolf Medallion</h3>
+        <p>School of the Wolf.</p>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ALERTS INBOX -->
+
+  <section id="panel-alerts"
+           class="tab-panel"
+           hidden>
+
+    <div class="frame">
+
+      <p class="eyebrow">Correspondence</p>
+
+      <h2>Sorceress Alerts</h2>
+
+      <div id="messageList"></div>
+
+    </div>
+
+  </section>
+
+
+  <!-- THE RAVEN -->
+
+  <section id="panel-chat"
+           class="tab-panel"
+           hidden>
+
+    <div class="frame">
+
+      <p class="eyebrow">Private Correspondence</p>
+
+      <h2>The Raven</h2>
+
+      <p class="subtitle">
+        A direct line to your Sorceress.
+      </p>
+
+      <div id="chatMessages"
+           class="chat-messages"
+           role="log"
+           aria-live="polite"></div>
+
+      <form id="chatForm"
+            class="chat-form">
+
+        <textarea id="chatInput"
+                  aria-label="Chat message"
+                  placeholder="Send a raven..."
+                  rows="1"
+                  maxlength="1000"
+                  required></textarea>
+
+        <button id="chatSendButton"
+                type="submit">
+          Send
+        </button>
+
+      </form>
+
+      <p id="chatFeedback"
+         class="feedback"
+         role="status"></p>
+
+    </div>
+
+  </section>
+
+
+  <!-- BOTTOM NAVIGATION -->
+
+  <nav class="bottom-nav"
+       aria-label="Journal navigation">
+
+    <button class="nav-button active"
+            data-tab="character">
+
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="7" r="4"/>
+        <path d="M4 22v-3a8 8 0 0 1 16 0v3"/>
+      </svg>
+
+      Character
+
+    </button>
+
+    <button class="nav-button"
+            data-tab="quests">
+
+      <svg viewBox="0 0 24 24">
+        <path d="M6 3h12v15a3 3 0 0 1-3 3H5a3 3 0 0 1 0-6h1V3Z"/>
+        <path d="M9 7h6M9 11h6M6 15h9v3"/>
+      </svg>
+
+      Quests
+
+    </button>
+
+    <button class="nav-button"
+            data-tab="contracts">
+
+      <svg viewBox="0 0 24 24">
+        <path d="m3 3 5 1 13 13-4 4L4 8 3 3Z"/>
+        <path d="m21 3-5 1-5 5M3 17l4 4 5-5M14 18l4-4M6 14l4 4"/>
+      </svg>
+
+      Contracts
+
+    </button>
+
+    <button class="nav-button"
+            data-tab="inventory">
+
+      <svg viewBox="0 0 24 24">
+        <rect x="5" y="6" width="14" height="16" rx="3"/>
+        <path d="M9 6V3h6v3M5 12h14"/>
+        <rect x="9" y="15" width="6" height="4" rx="1"/>
+      </svg>
+
+      Inventory
+
+    </button>
+
+  </nav>
 
 </main>
 
 
-<!-- NOTIFICATION POPUP -->
+<!-- ALERT POPUP -->
 
 <div id="notificationOverlay"
      class="notification-overlay"
@@ -357,9 +854,7 @@
          class="notification-wolf"
          alt="Wolf medallion">
 
-    <p class="eyebrow">
-      School of the Wolf
-    </p>
+    <p class="eyebrow">School of the Wolf</p>
 
     <h2 id="notificationTitle"
         class="notification-title">
@@ -369,8 +864,7 @@
     <hr>
 
     <p id="notificationMessage"
-       class="notification-message">
-    </p>
+       class="notification-message"></p>
 
     <p class="notification-sender">
       The Sorceress
@@ -399,28 +893,60 @@ import {
   setDoc,
   onSnapshot,
   collection,
+  addDoc,
   serverTimestamp
 } from "./firebase.js";
 
 
 const $ = id => document.getElementById(id);
 
-let unsubscribe = null;
-let messageUnsubscribe = null;
+const signs = [
+  "yrden", "igni", "aard", "quen", "axii"
+];
 
-let pendingName = "";
-let currentPlayerId = null;
+const alertTitles = {
+  medallion: "WITCHER SENSES ACTIVATED",
+  encouragement: "WORDS OF ENCOURAGEMENT",
+  hint: "A WHISPER FROM THE SORCERESS",
+  warning: "A WORD OF CAUTION",
+  custom: "A MESSAGE FROM THE SORCERESS"
+};
 
-let allMessages = [];
-let messageQueue = [];
-let currentNotification = null;
-
-let acknowledgedMessages = new Set();
-
+let listeners = [];
 let sessionVersion = 0;
+let currentPlayerId = null;
+let pendingName = "";
+let playerData = null;
+let activeTab = "character";
+
+let allAlerts = [];
+let alertQueue = [];
+let currentNotification = null;
+let acknowledgedAlerts = new Set();
+
+let chatMessages = [];
+let witcherReadAt = 0;
+let sorceressReadAt = 0;
+let chatReady = false;
+let receiptReady = false;
+let markingRead = false;
 
 
-// HOMELAND EASTER EGG
+function timestampMs(value) {
+  return value?.toMillis?.() || 0;
+}
+
+function isWitcher() {
+
+  const uid = auth.currentUser?.uid;
+
+  return uid === USERS.witcher
+      || uid === USERS.test;
+
+}
+
+
+// LOGIN
 
 function correctHomeland() {
 
@@ -437,14 +963,10 @@ function correctHomeland() {
 
 }
 
-
 $("homeland").addEventListener(
-  "blur",
-  correctHomeland
+  "blur", correctHomeland
 );
 
-
-// LOGIN
 
 $("loginForm").addEventListener(
   "submit",
@@ -454,17 +976,9 @@ $("loginForm").addEventListener(
 
     correctHomeland();
 
-    const name =
-      $("witcherName").value.trim();
+    const name = $("witcherName").value.trim();
 
-    if (!name) {
-
-      $("loginFeedback").textContent =
-        "A Witcher must have a name.";
-
-      return;
-
-    }
+    if (!name) return;
 
     pendingName = name;
 
@@ -476,9 +990,6 @@ $("loginForm").addEventListener(
       ? "test@doglodi.com"
       : "tare.witcher@doglodi.com";
 
-    const password =
-      $("passphrase").value;
-
     $("loginButton").disabled = true;
 
     $("loginFeedback").textContent =
@@ -489,7 +1000,7 @@ $("loginForm").addEventListener(
       await signInWithEmailAndPassword(
         auth,
         email,
-        password
+        $("passphrase").value
       );
 
       $("passphrase").value = "";
@@ -514,51 +1025,43 @@ $("loginForm").addEventListener(
 );
 
 
-// CLEAN UP SESSION
+// SESSION MANAGEMENT
 
 function clearSession() {
 
-  if (unsubscribe) {
+  listeners.forEach(unsubscribe => unsubscribe());
 
-    unsubscribe();
-    unsubscribe = null;
-
-  }
-
-  if (messageUnsubscribe) {
-
-    messageUnsubscribe();
-    messageUnsubscribe = null;
-
-  }
+  listeners = [];
 
   currentPlayerId = null;
+  playerData = null;
 
-  allMessages = [];
-  messageQueue = [];
-
+  allAlerts = [];
+  alertQueue = [];
   currentNotification = null;
+  acknowledgedAlerts = new Set();
 
-  acknowledgedMessages = new Set();
+  chatMessages = [];
+  witcherReadAt = 0;
+  sorceressReadAt = 0;
+  chatReady = false;
+  receiptReady = false;
+  markingRead = false;
 
   $("notificationOverlay").hidden = true;
-
   $("gameScreen").inert = false;
+  $("gameScreen").hidden = true;
 
-  $("messageSection").hidden = true;
+  $("alertBadge").hidden = true;
+  $("chatBadge").hidden = true;
 
-  $("toggleMessages").setAttribute(
-    "aria-expanded", "false"
-  );
-
-  $("messageCount").textContent = "0";
-
-  $("messageList").textContent = "";
+  $("messageList").replaceChildren();
+  $("chatMessages").replaceChildren();
+  $("chatInput").value = "";
+  $("chatFeedback").textContent = "";
 
 }
 
-
-// AUTHENTICATION
 
 onAuthStateChanged(auth, async user => {
 
@@ -569,7 +1072,6 @@ onAuthStateChanged(auth, async user => {
   if (!user) {
 
     $("loginScreen").hidden = false;
-    $("gameScreen").hidden = true;
 
     return;
 
@@ -592,9 +1094,7 @@ onAuthStateChanged(auth, async user => {
   try {
 
     const playerRef = doc(
-      db,
-      "players",
-      user.uid
+      db, "players", user.uid
     );
 
     const snapshot = await getDoc(playerRef);
@@ -607,24 +1107,17 @@ onAuthStateChanged(auth, async user => {
 
         name: pendingName || (
           user.uid === USERS.test
-            ? "Test Witcher"
+            ? "Test"
             : "Tare"
         ),
 
         homeland: "Doglodi",
-
         level: 27,
-
         xp: 0,
-
         crowns: 0,
-
         signs: [],
-
         completedQuests: [],
-
         completedContracts: [],
-
         createdAt: serverTimestamp()
 
       });
@@ -633,65 +1126,67 @@ onAuthStateChanged(auth, async user => {
 
     if (version !== sessionVersion) return;
 
-    pendingName = "";
-
     currentPlayerId = user.uid;
+    pendingName = "";
 
     $("testBadge").hidden =
       user.uid !== USERS.test;
 
+    loadAcknowledgedAlerts(user.uid);
+
     renderStats();
+    renderPlayer(null);
 
-    unsubscribe = onSnapshot(
-      playerRef,
-      snapshot => {
-
-        if (version !== sessionVersion) return;
-
-        if (!snapshot.exists()) return;
-
-        const player = snapshot.data();
-
-        $("characterName").textContent =
-          "Lord " + player.name + " of Doglodi";
-
-        $("xpValue").textContent =
-          player.xp ?? 0;
-
-        $("crownsValue").textContent =
-          player.crowns ?? 0;
-
-        $("signsValue").textContent =
-          (player.signs?.length ?? 0) + "/5";
-
-      },
-      error => {
-
-        console.error(error.code);
-
-        if (version !== sessionVersion) return;
-
-        signOut(auth).catch(console.error);
-
-        $("loginFeedback").textContent =
-          "The journal could not be loaded.";
-
-      }
-    );
+    $("loginScreen").hidden = true;
+    $("gameScreen").hidden = false;
 
     $("loginFeedback").textContent = "";
 
-    $("loginScreen").hidden = true;
+    showTab("character");
 
-    $("gameScreen").hidden = false;
+    listeners.push(
 
-    subscribeToMessages(user.uid, version);
+      onSnapshot(
+
+        playerRef,
+
+        snapshot => {
+
+          if (version !== sessionVersion) return;
+
+          playerData = snapshot.exists()
+            ? snapshot.data()
+            : null;
+
+          renderPlayer(playerData);
+
+        },
+
+        error => {
+
+          if (version !== sessionVersion) return;
+
+          console.error(error.code);
+
+          signOut(auth).catch(console.error);
+
+          $("loginFeedback").textContent =
+            "The journal could not be loaded.";
+
+        }
+
+      )
+
+    );
+
+    subscribeToAlerts(user.uid, version);
+    subscribeToChat(user.uid, version);
 
   } catch (error) {
 
-    console.error(error.code);
-
     if (version !== sessionVersion) return;
+
+    console.error(error.code);
 
     await signOut(auth);
 
@@ -704,7 +1199,86 @@ onAuthStateChanged(auth, async user => {
 });
 
 
-// CHARACTER STATS
+// NAVIGATION
+
+function showTab(tab) {
+
+  if (!isWitcher()) return;
+
+  activeTab = tab;
+
+  document.querySelectorAll(".tab-panel")
+    .forEach(panel => {
+
+      panel.hidden = panel.id !== "panel-" + tab;
+
+    });
+
+  document.querySelectorAll(".nav-button")
+    .forEach(button => {
+
+      const active = button.dataset.tab === tab;
+
+      button.classList.toggle("active", active);
+
+      if (active) {
+        button.setAttribute("aria-current", "page");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+
+    });
+
+  window.scrollTo(0, 0);
+
+  if (tab === "chat") {
+
+    $("chatMessages").scrollTop =
+      $("chatMessages").scrollHeight;
+
+    markChatRead();
+
+  }
+
+}
+
+
+document.querySelectorAll("[data-tab]")
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => showTab(button.dataset.tab)
+    );
+
+  });
+
+
+$("openAlerts").addEventListener(
+  "click",
+  () => showTab(
+    activeTab === "alerts"
+      ? "character"
+      : "alerts"
+  )
+);
+
+$("openChat").addEventListener(
+  "click",
+  () => showTab(
+    activeTab === "chat"
+      ? "character"
+      : "chat"
+  )
+);
+
+$("goToQuests").addEventListener(
+  "click",
+  () => showTab("quests")
+);
+
+
+// CHARACTER PROFILE
 
 function renderStats() {
 
@@ -722,17 +1296,14 @@ function renderStats() {
       <div class="stat">
 
         <div class="stat-label">
-
           <span>${label}</span>
           <span>${value}/100</span>
-
         </div>
 
         <div class="stat-track">
 
           <div class="stat-fill ${color}"
-               style="width:${value}%">
-          </div>
+               style="width:${value}%"></div>
 
         </div>
 
@@ -743,9 +1314,172 @@ function renderStats() {
 }
 
 
-// MESSAGE MEMORY
+function acquiredSigns(player) {
 
-function loadAcknowledgedMessages(playerId) {
+  const acquired = Array.isArray(player?.signs)
+    ? player.signs.map(
+        sign => String(sign).toLowerCase()
+      )
+    : [];
+
+  return signs.filter(
+    sign => acquired.includes(sign)
+  );
+
+}
+
+
+function renderPlayer(player) {
+
+  const name = player?.name || (
+    currentPlayerId === USERS.test
+      ? "Test"
+      : "Tare"
+  );
+
+  const xp = player?.xp ?? 0;
+  const crowns = player?.crowns ?? 0;
+  const acquired = acquiredSigns(player);
+
+  $("characterName").textContent =
+    "Lord " + name + " of Doglodi";
+
+  $("xpValue").textContent = xp;
+  $("crownsValue").textContent = crowns;
+  $("signsValue").textContent =
+    acquired.length + "/5";
+
+  $("inventoryXP").textContent = xp;
+  $("inventoryCrowns").textContent = crowns;
+  $("inventorySigns").textContent =
+    acquired.length + "/5";
+
+  $("activeQuest").textContent =
+    typeof player?.currentQuest === "string"
+      ? player.currentQuest
+      : "Awaiting your contract";
+
+  renderQuests(player);
+  renderContracts(player);
+  renderInventory(acquired);
+
+}
+
+
+// QUEST JOURNAL - PLACEHOLDERS
+
+function renderQuests(player) {
+
+  const completed =
+    Array.isArray(player?.completedQuests)
+      ? player.completedQuests.length
+      : 0;
+
+  $("questProgress").textContent =
+    "Completed · " + completed + "/5";
+
+  const numerals = ["I", "II", "III", "IV", "V"];
+
+  $("questList").innerHTML =
+    numerals.map((number, index) => `
+
+      <div class="quest-card locked">
+
+        <p class="eyebrow">
+          Main Quest · ${number}
+        </p>
+
+        <h3>
+          ${index < completed
+            ? "Contract completed"
+            : "Undiscovered"}
+        </h3>
+
+        <p class="subtitle">
+          ${index < completed
+            ? "Completed"
+            : "Locked"}
+        </p>
+
+      </div>
+
+    `).join("");
+
+}
+
+
+// HIDDEN CONTRACTS - PLACEHOLDERS
+
+function renderContracts(player) {
+
+  const completed =
+    Array.isArray(player?.completedContracts)
+      ? player.completedContracts.length
+      : 0;
+
+  $("contractProgress").textContent =
+    "Discovered rewards · " + completed + "/5";
+
+  $("contractList").innerHTML =
+    Array.from({length:5}, (_, index) => `
+
+      <div class="quest-card locked">
+
+        <p class="eyebrow">
+          Hidden Contract · ${index + 1}
+        </p>
+
+        <h3>
+          ${index < completed
+            ? "Contract fulfilled"
+            : "Undiscovered contract"}
+        </h3>
+
+        <p class="subtitle">
+          ${index < completed
+            ? "Reward acquired"
+            : "Reward classified"}
+        </p>
+
+      </div>
+
+    `).join("");
+
+}
+
+
+// INVENTORY
+
+function renderInventory(acquired) {
+
+  $("inventoryGrid").innerHTML =
+    signs.map(sign => `
+
+      <div class="inventory-sign ${
+        acquired.includes(sign) ? "acquired" : ""
+      }">
+
+        <img src="assets/${sign}.png"
+             alt="${sign.toUpperCase()}">
+
+        <p>${sign.toUpperCase()}</p>
+
+        <small>
+          ${acquired.includes(sign)
+            ? "Acquired"
+            : "Locked"}
+        </small>
+
+      </div>
+
+    `).join("");
+
+}
+
+
+// ALERT MEMORY
+
+function loadAcknowledgedAlerts(playerId) {
 
   try {
 
@@ -755,20 +1489,20 @@ function loadAcknowledgedMessages(playerId) {
 
     const parsed = JSON.parse(saved || "[]");
 
-    acknowledgedMessages = new Set(
+    acknowledgedAlerts = new Set(
       Array.isArray(parsed) ? parsed : []
     );
 
   } catch {
 
-    acknowledgedMessages = new Set();
+    acknowledgedAlerts = new Set();
 
   }
 
 }
 
 
-function saveAcknowledgedMessages() {
+function saveAcknowledgedAlerts() {
 
   if (!currentPlayerId) return;
 
@@ -776,165 +1510,113 @@ function saveAcknowledgedMessages() {
 
     localStorage.setItem(
       "witcher_messages_" + currentPlayerId,
-      JSON.stringify([...acknowledgedMessages])
+      JSON.stringify([...acknowledgedAlerts])
     );
 
-  } catch (error) {
+  } catch {
 
-    console.warn("Message memory unavailable.");
+    console.warn("Alert memory unavailable.");
 
   }
 
 }
 
 
-// REAL-TIME MESSAGES
+// REAL-TIME ALERTS
 
-function subscribeToMessages(playerId, version) {
+function subscribeToAlerts(playerId, version) {
 
-  loadAcknowledgedMessages(playerId);
+  listeners.push(
 
-  const messagesRef = collection(
-    db,
-    "players",
-    playerId,
-    "messages"
-  );
+    onSnapshot(
 
-  messageUnsubscribe = onSnapshot(
+      collection(
+        db, "players", playerId, "messages"
+      ),
 
-    messagesRef,
+      snapshot => {
 
-    snapshot => {
+        if (version !== sessionVersion) return;
 
-      if (
-        version !== sessionVersion ||
-        playerId !== currentPlayerId
-      ) return;
+        allAlerts = snapshot.docs.map(
+          item => ({
+            ...item.data(),
+            id: item.id
+          })
+        );
 
-      allMessages = snapshot.docs.map(
-        item => ({
-          ...item.data(),
-          id: item.id
-        })
-      );
+        allAlerts.sort(
+          (a, b) =>
+            timestampMs(a.createdAt)
+            - timestampMs(b.createdAt)
+            || a.id.localeCompare(b.id)
+        );
 
-      allMessages.sort(
-        (a, b) =>
-          (a.createdAt?.toMillis() || 0)
-          - (b.createdAt?.toMillis() || 0)
-          || a.id.localeCompare(b.id)
-      );
+        alertQueue = allAlerts.filter(
+          alert =>
+            !acknowledgedAlerts.has(alert.id)
+            && alert.id !== currentNotification?.id
+        );
 
-      renderMessageJournal();
+        renderAlerts();
+        showNextAlert();
 
-      messageQueue = allMessages.filter(
-        message =>
-          !acknowledgedMessages.has(message.id)
-          && message.id !== currentNotification?.id
-      );
+      },
 
-      showNextNotification();
+      error => {
 
-    },
+        if (version !== sessionVersion) return;
 
-    error => {
+        console.error(error.code);
 
-      if (version !== sessionVersion) return;
+        $("messageList").textContent =
+          "The Sorceress cannot be reached.";
 
-      console.error(error.code);
+      }
 
-      $("messageList").textContent =
-        "The Sorceress cannot be reached.";
-
-    }
+    )
 
   );
 
 }
 
 
-// NOTIFICATION POPUP
+function alertTitle(alert) {
 
-function showNextNotification() {
-
-  if (currentNotification) return;
-
-  if (!messageQueue.length) return;
-
-  if (!currentPlayerId) return;
-
-  currentNotification = messageQueue.shift();
-
-  const message = String(
-    currentNotification.text || ""
-  );
-
-  const isMedallion =
-    message.toLowerCase()
-    .includes("medallion is vibrating");
-
-  $("notificationTitle").textContent =
-    isMedallion
-      ? "WITCHER SENSES ACTIVATED"
-      : "A MESSAGE FROM THE SORCERESS";
-
-  $("notificationMessage").textContent =
-    message;
-
-  $("notificationOverlay").hidden = false;
-
-  $("gameScreen").inert = true;
-
-  $("acknowledgeMessage").focus();
-
-}
-
-
-$("acknowledgeMessage").addEventListener(
-  "click",
-  () => {
-
-    if (!currentNotification) return;
-
-    acknowledgedMessages.add(
-      currentNotification.id
-    );
-
-    saveAcknowledgedMessages();
-
-    currentNotification = null;
-
-    $("notificationOverlay").hidden = true;
-
-    $("gameScreen").inert = false;
-
-    renderMessageJournal();
-
-    showNextNotification();
-
-    if (!currentNotification) {
-
-      $("toggleMessages").focus();
-
-    }
-
+  if (
+    alert.category &&
+    Object.hasOwn(alertTitles, alert.category)
+  ) {
+    return alertTitles[alert.category];
   }
-);
+
+  if (
+    String(alert.text || "")
+      .toLowerCase()
+      .includes("medallion is vibrating")
+  ) {
+    return alertTitles.medallion;
+  }
+
+  return alertTitles.custom;
+
+}
 
 
-// MESSAGE JOURNAL
-
-function renderMessageJournal() {
+function renderAlerts() {
 
   const list = $("messageList");
 
   list.replaceChildren();
 
-  $("messageCount").textContent =
-    allMessages.length;
+  const unread = allAlerts.filter(
+    alert => !acknowledgedAlerts.has(alert.id)
+  ).length;
 
-  if (!allMessages.length) {
+  $("alertBadge").hidden = unread === 0;
+  $("alertBadge").textContent = unread;
+
+  if (!allAlerts.length) {
 
     const empty = document.createElement("p");
 
@@ -949,34 +1631,33 @@ function renderMessageJournal() {
 
   }
 
-  [...allMessages].reverse().forEach(message => {
+  [...allAlerts].reverse().forEach(alert => {
 
     const item = document.createElement("div");
 
     item.className = "message-item";
 
-    const sender = document.createElement("p");
+    const title = document.createElement("p");
 
-    sender.className = "eyebrow";
+    title.className = "eyebrow";
 
-    sender.textContent = "The Sorceress";
+    title.textContent = alertTitle(alert);
 
     const text = document.createElement("p");
 
     text.className = "message-text";
 
-    text.textContent = message.text || "";
+    text.textContent = alert.text || "";
 
     const time = document.createElement("p");
 
     time.className = "message-time";
 
-    time.textContent = message.createdAt
+    time.textContent = alert.createdAt
       ?.toDate()
       .toLocaleString("en-GB") || "";
 
-    item.append(sender, text, time);
-
+    item.append(title, text, time);
     list.append(item);
 
   });
@@ -984,18 +1665,433 @@ function renderMessageJournal() {
 }
 
 
-$("toggleMessages").addEventListener(
+// ALERT POPUP
+
+function showNextAlert() {
+
+  if (currentNotification) return;
+  if (!alertQueue.length) return;
+  if (!currentPlayerId) return;
+
+  currentNotification = alertQueue.shift();
+
+  $("notificationTitle").textContent =
+    alertTitle(currentNotification);
+
+  $("notificationMessage").textContent =
+    currentNotification.text || "";
+
+  $("notificationOverlay").hidden = false;
+  $("gameScreen").inert = true;
+
+  $("acknowledgeMessage").focus();
+
+}
+
+
+$("acknowledgeMessage").addEventListener(
   "click",
   () => {
 
-    const section = $("messageSection");
+    if (!currentNotification) return;
 
-    section.hidden = !section.hidden;
-
-    $("toggleMessages").setAttribute(
-      "aria-expanded",
-      String(!section.hidden)
+    acknowledgedAlerts.add(
+      currentNotification.id
     );
+
+    saveAcknowledgedAlerts();
+
+    currentNotification = null;
+
+    $("notificationOverlay").hidden = true;
+    $("gameScreen").inert = false;
+
+    renderAlerts();
+    showNextAlert();
+
+    if (!currentNotification) {
+
+      $("openAlerts").focus();
+
+      markChatRead();
+
+    }
+
+  }
+);
+
+
+// THE RAVEN - REAL-TIME CHAT
+
+function subscribeToChat(playerId, version) {
+
+  listeners.push(
+
+    onSnapshot(
+
+      collection(db, "players", playerId, "chat"),
+
+      snapshot => {
+
+        if (version !== sessionVersion) return;
+
+        chatMessages = snapshot.docs.map(
+          item => ({
+            ...item.data(),
+            id: item.id
+          })
+        );
+
+        chatMessages.sort(
+          (a, b) =>
+            (timestampMs(a.createdAt) || Infinity)
+            - (timestampMs(b.createdAt) || Infinity)
+            || a.id.localeCompare(b.id)
+        );
+
+        chatReady = true;
+
+        renderChat();
+        updateChatBadge();
+        markChatRead();
+
+      },
+
+      error => {
+
+        if (version !== sessionVersion) return;
+
+        chatReady = false;
+
+        $("chatFeedback").textContent =
+          "The Raven cannot be reached.";
+
+        console.error(error.code);
+
+      }
+
+    )
+
+  );
+
+
+  listeners.push(
+
+    onSnapshot(
+
+      doc(db, "players", playerId,
+          "receipts", "witcher"),
+
+      snapshot => {
+
+        if (version !== sessionVersion) return;
+
+        witcherReadAt = timestampMs(
+          snapshot.data()?.lastReadAt
+        );
+
+        receiptReady = true;
+
+        updateChatBadge();
+        markChatRead();
+
+      },
+
+      error => {
+
+        if (version !== sessionVersion) return;
+
+        receiptReady = false;
+
+        console.error(error.code);
+
+      }
+
+    )
+
+  );
+
+
+  listeners.push(
+
+    onSnapshot(
+
+      doc(db, "players", playerId,
+          "receipts", "sorceress"),
+
+      snapshot => {
+
+        if (version !== sessionVersion) return;
+
+        sorceressReadAt = timestampMs(
+          snapshot.data()?.lastReadAt
+        );
+
+        renderChat();
+
+      },
+
+      error => console.error(error.code)
+
+    )
+
+  );
+
+}
+
+
+// CHAT DISPLAY
+
+function renderChat() {
+
+  const container = $("chatMessages");
+
+  const nearBottom =
+    container.scrollHeight
+    - container.scrollTop
+    - container.clientHeight < 80;
+
+  container.replaceChildren();
+
+  if (!chatMessages.length) {
+
+    const empty = document.createElement("p");
+
+    empty.className = "subtitle";
+
+    empty.textContent =
+      "No ravens have arrived. "
+      + "Send the first one.";
+
+    container.append(empty);
+
+    return;
+
+  }
+
+  const ownMessages = chatMessages.filter(
+    message => message.sender === "witcher"
+  );
+
+  const latestOwn =
+    ownMessages[ownMessages.length - 1];
+
+  chatMessages.forEach(message => {
+
+    const own = message.sender === "witcher";
+
+    const bubble = document.createElement("div");
+
+    bubble.className =
+      "chat-bubble "
+      + (own ? "witcher" : "sorceress");
+
+    const sender = document.createElement("p");
+
+    sender.className = "chat-sender";
+
+    sender.textContent = own
+      ? "Lord " + (
+          playerData?.name ||
+          (currentPlayerId === USERS.test
+            ? "Test"
+            : "Tare")
+        )
+      : "The Sorceress";
+
+    const text = document.createElement("p");
+
+    text.className = "chat-text";
+    text.textContent = message.text || "";
+
+    const time = document.createElement("p");
+
+    time.className = "chat-time";
+
+    const sentAt = timestampMs(message.createdAt);
+
+    time.textContent = sentAt
+      ? new Date(sentAt).toLocaleTimeString(
+          "en-GB",
+          {hour:"2-digit", minute:"2-digit"}
+        )
+      : "Sending...";
+
+    if (own && message.id === latestOwn?.id) {
+
+      time.textContent += sentAt
+        ? sorceressReadAt >= sentAt
+          ? " · Seen"
+          : " · Sent"
+        : "";
+
+    }
+
+    bubble.append(sender, text, time);
+    container.append(bubble);
+
+  });
+
+  if (nearBottom) {
+    container.scrollTop = container.scrollHeight;
+  }
+
+}
+
+
+// CHAT UNREAD INDICATOR
+
+function unreadChatCount() {
+
+  return chatMessages.filter(
+    message =>
+      message.sender === "sorceress"
+      && timestampMs(message.createdAt) > witcherReadAt
+  ).length;
+
+}
+
+
+function updateChatBadge() {
+
+  const count = unreadChatCount();
+
+  $("chatBadge").hidden = count === 0;
+
+  $("chatBadge").textContent = count;
+
+}
+
+
+// READ RECEIPTS
+
+async function markChatRead() {
+
+  if (!isWitcher() || !currentPlayerId) return;
+
+  if (!chatReady || !receiptReady) return;
+
+  if (activeTab !== "chat") return;
+
+  if (currentNotification) return;
+
+  if (document.visibilityState !== "visible") return;
+
+  if (markingRead || unreadChatCount() === 0) return;
+
+  const box = $("chatMessages");
+
+  const nearBottom =
+    box.scrollHeight
+    - box.scrollTop
+    - box.clientHeight < 80;
+
+  if (!nearBottom) return;
+
+  const version = sessionVersion;
+  const target = currentPlayerId;
+
+  markingRead = true;
+
+  try {
+
+    await setDoc(
+
+      doc(db, "players", target,
+          "receipts", "witcher"),
+
+      {
+        lastReadAt: serverTimestamp()
+      }
+
+    );
+
+  } catch (error) {
+
+    console.error(error.code);
+
+  } finally {
+
+    if (version === sessionVersion) {
+      markingRead = false;
+    }
+
+  }
+
+}
+
+
+$("chatMessages").addEventListener(
+  "scroll", markChatRead
+);
+
+document.addEventListener(
+  "visibilitychange", markChatRead
+);
+
+
+// SEND A RAVEN
+
+$("chatForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    if (!isWitcher() || !currentPlayerId) return;
+
+    const text = $("chatInput").value.trim();
+
+    if (!text || text.length > 1000) return;
+
+    const version = sessionVersion;
+    const target = currentPlayerId;
+
+    $("chatSendButton").disabled = true;
+
+    $("chatFeedback").textContent = "";
+
+    try {
+
+      await addDoc(
+
+        collection(db, "players", target, "chat"),
+
+        {
+          text: text,
+          sender: "witcher",
+          createdAt: serverTimestamp()
+        }
+
+      );
+
+      if (version === sessionVersion) {
+
+        if ($("chatInput").value.trim() === text) {
+          $("chatInput").value = "";
+        }
+
+        $("chatMessages").scrollTop =
+          $("chatMessages").scrollHeight;
+
+      }
+
+    } catch (error) {
+
+      if (version === sessionVersion) {
+
+        $("chatFeedback").textContent =
+          "The raven failed to depart. Try again.";
+
+      }
+
+      console.error(error.code);
+
+    } finally {
+
+      $("chatSendButton").disabled = false;
+
+    }
 
   }
 );
