@@ -898,6 +898,7 @@ import {
 } from "./firebase.js";
 
 import { mountQuestJournal } from "./quest-journal.js";
+  import { mountContractJournal } from "./contract-journal.js";
 import { renderCharacterStats } from "./character-stats.js";
   import {
   enableQuestSound,
@@ -915,6 +916,7 @@ const SYSTEM_NOTIFICATION_CATEGORIES = new Set([
 
 document.addEventListener("click", enableQuestSound);
 const questJournal = mountQuestJournal();
+  const contractJournal = mountContractJournal();
 const $ = id => document.getElementById(id);
 
 const signs = [
@@ -1048,6 +1050,7 @@ function clearSession() {
 
     disconnectQuestNotifications();
     questJournal.disconnect();
+  contractJournal.disconnect();
   listeners.forEach(unsubscribe => unsubscribe());
 
   listeners = [];
@@ -1203,7 +1206,7 @@ connectQuestNotifications(user.uid);
 subscribeToAlerts(user.uid, version);
 subscribeToChat(user.uid, version);
 questJournal.connect(user.uid);
-
+contractJournal.connect(user.uid);
   } catch (error) {
 
     if (version !== sessionVersion) return;
@@ -1382,7 +1385,6 @@ function renderPlayer(player) {
       ? player.currentQuest
       : "Awaiting your contract";
 
-  renderContracts(player);
   renderInventory(acquired);
 
 }
