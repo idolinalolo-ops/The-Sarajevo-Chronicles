@@ -598,8 +598,25 @@ import {
 
 import { mountGameMaster } from "./game-master.js";
 import { mountContractMaster } from "./contract-master.js";
-const gameMaster = mountGameMaster();
-  const contractMaster = mountContractMaster();
+const contractMaster = mountContractMaster();
+
+const gameMaster = mountGameMaster({
+
+  isContractBusy: () =>
+    contractMaster.isBusy(),
+
+  beforeReset: () =>
+    contractMaster.disconnect(),
+
+  afterReset: () => {
+
+    if (auth.currentUser?.uid === USERS.admin) {
+      contractMaster.connect("test");
+    }
+
+  }
+
+});
 const $ = id => document.getElementById(id);
 
 const signs = [
@@ -778,7 +795,18 @@ onAuthStateChanged(auth, async user => {
 function switchMode(mode) {
 
   if (!isSorceress()) return;
+if (
+  gameMaster.isBusy() ||
+  contractMaster.isBusy()
+) {
 
+  alert(
+    "The engines are processing. Please wait."
+  );
+
+  return;
+
+}
   clearListeners();
 
   const version = ++modeVersion;
@@ -1819,7 +1847,18 @@ function renderActivity(entries) {
 $("adminLogout").addEventListener(
   "click",
   async () => {
+if (
+  gameMaster.isBusy() ||
+  contractMaster.isBusy()
+) {
 
+  alert(
+    "The engines are processing. Please wait."
+  );
+
+  return;
+
+}
     clearListeners();
     modeVersion++;
 
