@@ -898,7 +898,8 @@ import {
 } from "./firebase.js";
 
 import { mountQuestJournal } from "./quest-journal.js";
-
+import { renderCharacterStats } from "./character-stats.js";
+  
 const questJournal = mountQuestJournal();
 const $ = id => document.getElementById(id);
 
@@ -1334,7 +1335,8 @@ function acquiredSigns(player) {
 
 
 function renderPlayer(player) {
-
+  renderCharacterStats(player);
+  
   const name = player?.name || (
     currentPlayerId === USERS.test
       ? "Test"
