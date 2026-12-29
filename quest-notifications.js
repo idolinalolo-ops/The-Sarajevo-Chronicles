@@ -545,7 +545,17 @@ function markAsSeen(id) {
 
 }
 
+export function isQuestNotificationBusy() {
 
+  return isPlaying || notificationQueue.length > 0;
+
+}
+
+export function resumeQuestNotifications() {
+
+  showNextNotification();
+
+}
 // NOTIFICATION QUEUE
 
 export function queueQuestNotification(
@@ -747,11 +757,19 @@ function renderContractReward(data) {
 
 function showNextNotification() {
 
+function showNextNotification() {
+
   if (
     isPlaying ||
     !notificationQueue.length ||
     !activePlayer
   ) return;
+
+  const overlay = document.getElementById(
+    "notificationOverlay"
+  );
+
+  if (overlay && !overlay.hidden) return;
 
   const { id, data } =
     notificationQueue.shift();
@@ -1022,9 +1040,19 @@ if (contractDiscovered) {
 
       notification.remove();
 
-      isPlaying = false;
+isPlaying = false;
 
-      showNextNotification();
+showNextNotification();
+
+if (!isQuestNotificationBusy()) {
+
+  document.dispatchEvent(
+    new CustomEvent(
+      "witcher:notifications-idle"
+    )
+  );
+
+}
 
     }, 600);
 
