@@ -13,7 +13,7 @@ import {
   completeQuest,
   unlockNextQuest
 } from "./quest-engine.js";
-
+import { resetTestGame } from "./test-reset.js";
 export function mountGameMaster() {
 
   const $ = id => document.getElementById(id);
@@ -72,7 +72,30 @@ export function mountGameMaster() {
     <p id="gmHint" class="subtitle">
       No official hint requested.
     </p>
+<div id="gmResetSection" hidden>
 
+  <hr>
+
+  <p class="eyebrow">
+    Test Player Management
+  </p>
+
+  <button id="gmReset"
+          style="
+            background:#38241e;
+            border-color:#a65d4e;
+            color:#d49b8b;
+          "
+          disabled>
+    ↻ Reset Test Game
+  </button>
+
+  <p class="footer-note">
+    Return the Test Witcher to
+    the beginning of his Path.
+  </p>
+
+</div>
     <p id="gmFeedback"
        class="feedback"
        role="status"></p>
@@ -99,6 +122,7 @@ export function mountGameMaster() {
   let listeners = [];
   let version = 0;
   let busy = false;
+  let resetting = false;
   let ready = false;
   let pending = false;
 
@@ -147,8 +171,24 @@ export function mountGameMaster() {
 
     const quest = activeQuest();
 
-    const available =
-      authorized() && ready && !busy && !!player;
+   const available =
+  authorized()
+  && ready
+  && !busy
+  && !resetting
+  && !!player;
+
+$("gmResetSection").hidden =
+  mode !== "test";
+
+$("gmReset").disabled =
+  !available
+  || mode !== "test"
+  || playerId !== USERS.test;
+
+$("testMode").disabled = resetting;
+$("liveMode").disabled = resetting;
+$("adminLogout").disabled = resetting;
 
     $("gmMode").textContent =
       mode.toUpperCase() + " MODE";
@@ -622,6 +662,99 @@ export function mountGameMaster() {
     }
 
   );
+
+$("gmReset").addEventListener(
+
+  "click",
+
+  async () => {
+
+    if (
+      !authorized()
+      || mode !== "test"
+      || playerId !== USERS.test
+      || !ready
+      || busy
+      || resetting
+    ) return;
+
+
+    const confirmation = prompt(
+
+      "RESET TEST GAME\n\n"
+      + "Close the Test Witcher's journal "
+      + "and any other admin tabs before continuing.\n\n"
+      + "All test progress, rewards, messages "
+      + "and acquired Signs will be lost.\n\n"
+      + "Lord Tare's live game will remain untouched.\n\n"
+      + "Type RESET to confirm."
+
+    );
+
+    if (confirmation !== "RESET") return;
+
+
+    resetting = true;
+
+    version++;
+
+    clearListeners();
+
+    ready = false;
+
+    pending = false;
+
+    lastAttempt = "";
+
+    render();
+
+    $("adminDashboard").inert = true;
+
+    feedback(
+      "Returning the Witcher "
+      + "to the beginning of his Path..."
+    );
+
+
+    try {
+
+      await resetTestGame();
+
+      resetting = false;
+
+      connect("test");
+
+      feedback(
+        "Test game reset successfully. "
+        + "A new adventure awaits."
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
+      resetting = false;
+
+      connect("test");
+
+      feedback(
+        "Reset failed: "
+        + (error.code || error.message)
+      );
+
+    } finally {
+
+      resetting = false;
+
+      $("adminDashboard").inert = false;
+
+      render();
+
+    }
+
+  }
+
+);
 
   $("gmRetry").addEventListener(
 
