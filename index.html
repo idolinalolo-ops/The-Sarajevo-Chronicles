@@ -1,21 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>The Sarajevo Chronicles</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+
+<title>The Sarajevo Chronicles</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.notification-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 8, 5, .85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.notification-frame {
+  width: 100%;
+  max-width: 380px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #30291f;
+  border: 1px solid #b29a70;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 0 35px rgba(178,154,112,.15);
+  animation: fadeIn .5s ease;
+}
+
+.notification-wolf {
+  width: 85px;
+  filter: brightness(0) saturate(100%)
+          invert(75%) sepia(25%);
+}
+
+.notification-title {
+  font-size: 21px;
+  line-height: 1.5;
+  color: #e6d7b9;
+}
+
+.notification-message {
+  font-size: 18px;
+  line-height: 1.6;
+  font-style: italic;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.notification-sender {
+  color: #b29a70;
+  font-size: 12px;
+  margin: 20px 0;
+}
+
+.message-section {
+  margin-top: 24px;
+}
+
+.message-item {
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(178,154,112,.25);
+}
+
+.message-item:last-child {
+  border-bottom: none;
+}
+
+.message-text {
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message-time {
+  color: #b29a70;
+  font-size: 11px;
+  opacity: .75;
+}
+
+.message-count {
+  display: inline-block;
+  border: 1px solid #b29a70;
+  padding: 4px 8px;
+  margin-left: 8px;
+  font-size: 11px;
+}
+
+.journal-button {
+  margin-top: 20px;
+}
+
+</style>
+
 </head>
 
 <body>
+
+
+<!-- LOGIN SCREEN -->
 
 <main id="loginScreen" class="screen login-screen">
 
   <div class="frame">
 
     <header class="brand">
+
       <img src="assets/wolf.png"
            class="wolf-logo"
            alt="School of the Wolf">
@@ -25,6 +125,7 @@
       <h1>The Sarajevo<br>Chronicles</h1>
 
       <p class="eyebrow">XIX · II · MMXXVII</p>
+
     </header>
 
     <hr>
@@ -36,20 +137,26 @@
     <form id="loginForm">
 
       <div class="name-row">
+
         <span>Lord</span>
+
         <input id="witcherName"
                placeholder="Your name"
                aria-label="Your name"
                autocomplete="off"
                required>
+
       </div>
 
       <div class="name-row">
+
         <span>of</span>
+
         <input id="homeland"
                placeholder="Your homeland"
                aria-label="Your homeland"
                autocomplete="off">
+
       </div>
 
       <p id="homelandFeedback"
@@ -59,6 +166,7 @@
       </p>
 
       <div class="field">
+
         <label for="passphrase">
           Secret passphrase
         </label>
@@ -68,6 +176,7 @@
                placeholder="Enter your passphrase"
                autocomplete="current-password"
                required>
+
       </div>
 
       <button id="loginButton" type="submit">
@@ -88,6 +197,8 @@
 
 </main>
 
+
+<!-- CHARACTER PROFILE -->
 
 <main id="gameScreen" class="screen" hidden>
 
@@ -178,8 +289,49 @@
 
   </section>
 
+
+  <!-- MESSAGE JOURNAL -->
+
+  <button id="toggleMessages"
+          class="journal-button"
+          aria-expanded="false">
+
+    Messages from the Sorceress
+
+    <span id="messageCount"
+          class="message-count">
+      0
+    </span>
+
+  </button>
+
+  <section id="messageSection"
+           class="frame message-section"
+           hidden>
+
+    <p class="eyebrow">
+      Correspondence
+    </p>
+
+    <h2>Messages</h2>
+
+    <div id="messageList">
+
+      <p class="subtitle">
+        The Sorceress remains silent.
+      </p>
+
+    </div>
+
+  </section>
+
+
   <p class="footer-note">
     Your adventure is about to begin.
+  </p>
+
+  <p class="footer-note">
+    Your quest progress is shared with the Sorceress.
   </p>
 
   <button id="logoutButton">
@@ -187,6 +339,50 @@
   </button>
 
 </main>
+
+
+<!-- NOTIFICATION POPUP -->
+
+<div id="notificationOverlay"
+     class="notification-overlay"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="notificationTitle"
+     aria-describedby="notificationMessage"
+     hidden>
+
+  <div class="notification-frame">
+
+    <img src="assets/wolf.png"
+         class="notification-wolf"
+         alt="Wolf medallion">
+
+    <p class="eyebrow">
+      School of the Wolf
+    </p>
+
+    <h2 id="notificationTitle"
+        class="notification-title">
+      A Message from the Sorceress
+    </h2>
+
+    <hr>
+
+    <p id="notificationMessage"
+       class="notification-message">
+    </p>
+
+    <p class="notification-sender">
+      The Sorceress
+    </p>
+
+    <button id="acknowledgeMessage">
+      Acknowledge
+    </button>
+
+  </div>
+
+</div>
 
 
 <script type="module">
@@ -202,6 +398,7 @@ import {
   getDoc,
   setDoc,
   onSnapshot,
+  collection,
   serverTimestamp
 } from "./firebase.js";
 
@@ -209,8 +406,21 @@ import {
 const $ = id => document.getElementById(id);
 
 let unsubscribe = null;
-let pendingName = "";
+let messageUnsubscribe = null;
 
+let pendingName = "";
+let currentPlayerId = null;
+
+let allMessages = [];
+let messageQueue = [];
+let currentNotification = null;
+
+let acknowledgedMessages = new Set();
+
+let sessionVersion = 0;
+
+
+// HOMELAND EASTER EGG
 
 function correctHomeland() {
 
@@ -234,6 +444,8 @@ $("homeland").addEventListener(
 );
 
 
+// LOGIN
+
 $("loginForm").addEventListener(
   "submit",
   async event => {
@@ -246,9 +458,12 @@ $("loginForm").addEventListener(
       $("witcherName").value.trim();
 
     if (!name) {
+
       $("loginFeedback").textContent =
         "A Witcher must have a name.";
+
       return;
+
     }
 
     pendingName = name;
@@ -299,12 +514,57 @@ $("loginForm").addEventListener(
 );
 
 
-onAuthStateChanged(auth, async user => {
+// CLEAN UP SESSION
+
+function clearSession() {
 
   if (unsubscribe) {
+
     unsubscribe();
     unsubscribe = null;
+
   }
+
+  if (messageUnsubscribe) {
+
+    messageUnsubscribe();
+    messageUnsubscribe = null;
+
+  }
+
+  currentPlayerId = null;
+
+  allMessages = [];
+  messageQueue = [];
+
+  currentNotification = null;
+
+  acknowledgedMessages = new Set();
+
+  $("notificationOverlay").hidden = true;
+
+  $("gameScreen").inert = false;
+
+  $("messageSection").hidden = true;
+
+  $("toggleMessages").setAttribute(
+    "aria-expanded", "false"
+  );
+
+  $("messageCount").textContent = "0";
+
+  $("messageList").textContent = "";
+
+}
+
+
+// AUTHENTICATION
+
+onAuthStateChanged(auth, async user => {
+
+  const version = ++sessionVersion;
+
+  clearSession();
 
   if (!user) {
 
@@ -339,6 +599,8 @@ onAuthStateChanged(auth, async user => {
 
     const snapshot = await getDoc(playerRef);
 
+    if (version !== sessionVersion) return;
+
     if (!snapshot.exists()) {
 
       await setDoc(playerRef, {
@@ -369,7 +631,11 @@ onAuthStateChanged(auth, async user => {
 
     }
 
+    if (version !== sessionVersion) return;
+
     pendingName = "";
+
+    currentPlayerId = user.uid;
 
     $("testBadge").hidden =
       user.uid !== USERS.test;
@@ -379,6 +645,8 @@ onAuthStateChanged(auth, async user => {
     unsubscribe = onSnapshot(
       playerRef,
       snapshot => {
+
+        if (version !== sessionVersion) return;
 
         if (!snapshot.exists()) return;
 
@@ -398,11 +666,16 @@ onAuthStateChanged(auth, async user => {
 
       },
       error => {
+
         console.error(error.code);
-        $("gameScreen").hidden = true;
-        $("loginScreen").hidden = false;
+
+        if (version !== sessionVersion) return;
+
+        signOut(auth).catch(console.error);
+
         $("loginFeedback").textContent =
           "The journal could not be loaded.";
+
       }
     );
 
@@ -412,9 +685,13 @@ onAuthStateChanged(auth, async user => {
 
     $("gameScreen").hidden = false;
 
+    subscribeToMessages(user.uid, version);
+
   } catch (error) {
 
     console.error(error.code);
+
+    if (version !== sessionVersion) return;
 
     await signOut(auth);
 
@@ -426,6 +703,8 @@ onAuthStateChanged(auth, async user => {
 
 });
 
+
+// CHARACTER STATS
 
 function renderStats() {
 
@@ -443,14 +722,18 @@ function renderStats() {
       <div class="stat">
 
         <div class="stat-label">
+
           <span>${label}</span>
           <span>${value}/100</span>
+
         </div>
 
         <div class="stat-track">
+
           <div class="stat-fill ${color}"
                style="width:${value}%">
           </div>
+
         </div>
 
       </div>
@@ -459,6 +742,266 @@ function renderStats() {
 
 }
 
+
+// MESSAGE MEMORY
+
+function loadAcknowledgedMessages(playerId) {
+
+  try {
+
+    const saved = localStorage.getItem(
+      "witcher_messages_" + playerId
+    );
+
+    const parsed = JSON.parse(saved || "[]");
+
+    acknowledgedMessages = new Set(
+      Array.isArray(parsed) ? parsed : []
+    );
+
+  } catch {
+
+    acknowledgedMessages = new Set();
+
+  }
+
+}
+
+
+function saveAcknowledgedMessages() {
+
+  if (!currentPlayerId) return;
+
+  try {
+
+    localStorage.setItem(
+      "witcher_messages_" + currentPlayerId,
+      JSON.stringify([...acknowledgedMessages])
+    );
+
+  } catch (error) {
+
+    console.warn("Message memory unavailable.");
+
+  }
+
+}
+
+
+// REAL-TIME MESSAGES
+
+function subscribeToMessages(playerId, version) {
+
+  loadAcknowledgedMessages(playerId);
+
+  const messagesRef = collection(
+    db,
+    "players",
+    playerId,
+    "messages"
+  );
+
+  messageUnsubscribe = onSnapshot(
+
+    messagesRef,
+
+    snapshot => {
+
+      if (
+        version !== sessionVersion ||
+        playerId !== currentPlayerId
+      ) return;
+
+      allMessages = snapshot.docs.map(
+        item => ({
+          ...item.data(),
+          id: item.id
+        })
+      );
+
+      allMessages.sort(
+        (a, b) =>
+          (a.createdAt?.toMillis() || 0)
+          - (b.createdAt?.toMillis() || 0)
+          || a.id.localeCompare(b.id)
+      );
+
+      renderMessageJournal();
+
+      messageQueue = allMessages.filter(
+        message =>
+          !acknowledgedMessages.has(message.id)
+          && message.id !== currentNotification?.id
+      );
+
+      showNextNotification();
+
+    },
+
+    error => {
+
+      if (version !== sessionVersion) return;
+
+      console.error(error.code);
+
+      $("messageList").textContent =
+        "The Sorceress cannot be reached.";
+
+    }
+
+  );
+
+}
+
+
+// NOTIFICATION POPUP
+
+function showNextNotification() {
+
+  if (currentNotification) return;
+
+  if (!messageQueue.length) return;
+
+  if (!currentPlayerId) return;
+
+  currentNotification = messageQueue.shift();
+
+  const message = String(
+    currentNotification.text || ""
+  );
+
+  const isMedallion =
+    message.toLowerCase()
+    .includes("medallion is vibrating");
+
+  $("notificationTitle").textContent =
+    isMedallion
+      ? "WITCHER SENSES ACTIVATED"
+      : "A MESSAGE FROM THE SORCERESS";
+
+  $("notificationMessage").textContent =
+    message;
+
+  $("notificationOverlay").hidden = false;
+
+  $("gameScreen").inert = true;
+
+  $("acknowledgeMessage").focus();
+
+}
+
+
+$("acknowledgeMessage").addEventListener(
+  "click",
+  () => {
+
+    if (!currentNotification) return;
+
+    acknowledgedMessages.add(
+      currentNotification.id
+    );
+
+    saveAcknowledgedMessages();
+
+    currentNotification = null;
+
+    $("notificationOverlay").hidden = true;
+
+    $("gameScreen").inert = false;
+
+    renderMessageJournal();
+
+    showNextNotification();
+
+    if (!currentNotification) {
+
+      $("toggleMessages").focus();
+
+    }
+
+  }
+);
+
+
+// MESSAGE JOURNAL
+
+function renderMessageJournal() {
+
+  const list = $("messageList");
+
+  list.replaceChildren();
+
+  $("messageCount").textContent =
+    allMessages.length;
+
+  if (!allMessages.length) {
+
+    const empty = document.createElement("p");
+
+    empty.className = "subtitle";
+
+    empty.textContent =
+      "The Sorceress remains silent.";
+
+    list.append(empty);
+
+    return;
+
+  }
+
+  [...allMessages].reverse().forEach(message => {
+
+    const item = document.createElement("div");
+
+    item.className = "message-item";
+
+    const sender = document.createElement("p");
+
+    sender.className = "eyebrow";
+
+    sender.textContent = "The Sorceress";
+
+    const text = document.createElement("p");
+
+    text.className = "message-text";
+
+    text.textContent = message.text || "";
+
+    const time = document.createElement("p");
+
+    time.className = "message-time";
+
+    time.textContent = message.createdAt
+      ?.toDate()
+      .toLocaleString("en-GB") || "";
+
+    item.append(sender, text, time);
+
+    list.append(item);
+
+  });
+
+}
+
+
+$("toggleMessages").addEventListener(
+  "click",
+  () => {
+
+    const section = $("messageSection");
+
+    section.hidden = !section.hidden;
+
+    $("toggleMessages").setAttribute(
+      "aria-expanded",
+      String(!section.hidden)
+    );
+
+  }
+);
+
+
+// LOGOUT
 
 $("logoutButton").addEventListener(
   "click",
