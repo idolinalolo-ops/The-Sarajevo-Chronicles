@@ -27,7 +27,6 @@ let resetInProgress = false;
 
 
 const RESET_COLLECTIONS = [
-
   "quests",
   "questProgress",
   "questAnswers",
@@ -36,8 +35,10 @@ const RESET_COLLECTIONS = [
   "chat",
   "receipts",
   "activity",
-  "controls"
-
+  "controls",
+  "contracts",
+  "contractDiscoveries",
+  "contractAnswers"
 ];
 
 
@@ -195,7 +196,7 @@ export async function resetTestGame() {
         awaitingManualUnlock: null,
 
         lastQuestCompletedAt: null,
-
+lastContractCompletedAt: null,
         ...getCharacterStats([]),
 
         createdAt:
