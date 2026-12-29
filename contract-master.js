@@ -1096,9 +1096,6 @@ export function mountContractMaster() {
                 data.answerPlaceholder ||
                 "Trust your memory...",
 
-              illustrationAssetId:
-                data.illustrationAssetId || null,
-
               rewardLabel: "Reward classified",
 
               status: "discovered",
