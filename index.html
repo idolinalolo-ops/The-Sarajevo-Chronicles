@@ -897,7 +897,9 @@ import {
   serverTimestamp
 } from "./firebase.js";
 
+import { mountQuestJournal } from "./quest-journal.js";
 
+const questJournal = mountQuestJournal();
 const $ = id => document.getElementById(id);
 
 const signs = [
@@ -1029,6 +1031,7 @@ $("loginForm").addEventListener(
 
 function clearSession() {
 
+    questJournal.disconnect();
   listeners.forEach(unsubscribe => unsubscribe());
 
   listeners = [];
@@ -1179,8 +1182,9 @@ onAuthStateChanged(auth, async user => {
 
     );
 
-    subscribeToAlerts(user.uid, version);
-    subscribeToChat(user.uid, version);
+subscribeToAlerts(user.uid, version);
+subscribeToChat(user.uid, version);
+questJournal.connect(user.uid);
 
   } catch (error) {
 
@@ -1359,7 +1363,6 @@ function renderPlayer(player) {
       ? player.currentQuest
       : "Awaiting your contract";
 
-  renderQuests(player);
   renderContracts(player);
   renderInventory(acquired);
 
