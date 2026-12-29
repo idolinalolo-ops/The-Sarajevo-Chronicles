@@ -23,7 +23,9 @@ import {
 
 // HIDDEN CONTRACT MASTER
 
-export function mountContractMaster() {
+export function mountContractMaster({
+  onBusyChange = () => {}
+} = {}) {
 
   const CONTRACT_IDS = [
     "contract1",
@@ -934,7 +936,7 @@ export function mountContractMaster() {
     const currentVersion = version;
 
     busy = true;
-
+onBusyChange();
     render();
 
     try {
@@ -968,7 +970,7 @@ export function mountContractMaster() {
       if (currentVersion === version) {
 
         busy = false;
-
+onBusyChange();
         render();
 
         scheduleProcessing();
