@@ -1,38 +1,481 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Sarajevo Chronicles</title>
-<style>
-body {
-  background-color: #141613;
-  color: #b6a075;
-  font-family: Georgia, serif;
-  text-align: center;
-  padding: 60px 20px;
-}
-h1 {
-  font-size: 32px;
-  letter-spacing: 3px;
-}
-p {
-  color: #ddd3b9;
-  font-style: italic;
-}
-hr {
-  border: 0;
-  border-top: 1px solid #514938;
-  max-width: 280px;
-  margin: 30px auto;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The Sarajevo Chronicles</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<small>SCHOOL OF THE WOLF</small>
-<h1>THE SARAJEVO CHRONICLES</h1>
-<hr>
-<p>A new adventure awaits.</p>
-<small>XIX · II · MMXXVII</small>
+
+<main id="loginScreen" class="screen login-screen">
+
+  <div class="frame">
+
+    <header class="brand">
+      <img src="assets/wolf.png"
+           class="wolf-logo"
+           alt="School of the Wolf">
+
+      <p class="eyebrow">School of the Wolf</p>
+
+      <h1>The Sarajevo<br>Chronicles</h1>
+
+      <p class="eyebrow">XIX · II · MMXXVII</p>
+    </header>
+
+    <hr>
+
+    <p class="subtitle">
+      Every Witcher has a name.
+    </p>
+
+    <form id="loginForm">
+
+      <div class="name-row">
+        <span>Lord</span>
+        <input id="witcherName"
+               placeholder="Your name"
+               aria-label="Your name"
+               autocomplete="off"
+               required>
+      </div>
+
+      <div class="name-row">
+        <span>of</span>
+        <input id="homeland"
+               placeholder="Your homeland"
+               aria-label="Your homeland"
+               autocomplete="off">
+      </div>
+
+      <p id="homelandFeedback"
+         class="feedback" hidden>
+        Nice try, Witcher.
+        We know where you're from.
+      </p>
+
+      <div class="field">
+        <label for="passphrase">
+          Secret passphrase
+        </label>
+
+        <input id="passphrase"
+               type="password"
+               placeholder="Enter your passphrase"
+               autocomplete="current-password"
+               required>
+      </div>
+
+      <button id="loginButton" type="submit">
+        Begin your journey
+      </button>
+
+      <p id="loginFeedback"
+         class="feedback"
+         role="status"></p>
+
+    </form>
+
+    <p class="footer-note">
+      Destiny is a rather persistent thing.
+    </p>
+
+  </div>
+
+</main>
+
+
+<main id="gameScreen" class="screen" hidden>
+
+  <header class="brand">
+
+    <img src="assets/wolf.png"
+         class="wolf-logo"
+         alt="School of the Wolf"
+         style="width:70px">
+
+    <p class="eyebrow">
+      The Witcher's Journal
+    </p>
+
+    <p id="testBadge"
+       class="eyebrow" hidden>
+      TEST MODE
+    </p>
+
+  </header>
+
+  <section class="frame">
+
+    <p class="eyebrow"
+       style="text-align:center">
+      Character Profile
+    </p>
+
+    <h2 id="characterName"
+        style="text-align:center">
+      Lord Tare of Doglodi
+    </h2>
+
+    <hr>
+
+    <div style="display:flex;
+                justify-content:space-between;
+                text-align:center">
+
+      <div>
+        <p class="eyebrow">Level</p>
+        <h2>27</h2>
+      </div>
+
+      <div>
+        <p class="eyebrow">Class</p>
+        <h3>Witcher</h3>
+      </div>
+
+      <div>
+        <p class="eyebrow">Status</p>
+        <p>On the Path</p>
+      </div>
+
+    </div>
+
+    <hr>
+
+    <div id="characterStats"></div>
+
+    <hr>
+
+    <div style="display:flex;
+                justify-content:space-around;
+                text-align:center">
+
+      <div>
+        <h2 id="xpValue">0</h2>
+        <p class="eyebrow">XP</p>
+      </div>
+
+      <div>
+        <h2 id="crownsValue">0</h2>
+        <p class="eyebrow">Crowns</p>
+      </div>
+
+      <div>
+        <h2 id="signsValue">0/5</h2>
+        <p class="eyebrow">Signs</p>
+      </div>
+
+    </div>
+
+    <p class="subtitle">
+      Experienced monster hunter.
+      Easily distracted by food.
+    </p>
+
+  </section>
+
+  <p class="footer-note">
+    Your adventure is about to begin.
+  </p>
+
+  <button id="logoutButton">
+    Leave the journal
+  </button>
+
+</main>
+
+
+<script type="module">
+
+import {
+  auth,
+  db,
+  USERS,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  doc,
+  getDoc,
+  setDoc,
+  onSnapshot,
+  serverTimestamp
+} from "./firebase.js";
+
+
+const $ = id => document.getElementById(id);
+
+let unsubscribe = null;
+let pendingName = "";
+
+
+function correctHomeland() {
+
+  const homeland = $("homeland");
+
+  if (
+    homeland.value.trim().toLowerCase()
+    !== "doglodi"
+  ) {
+    $("homelandFeedback").hidden = false;
+  }
+
+  homeland.value = "Doglodi";
+
+}
+
+
+$("homeland").addEventListener(
+  "blur",
+  correctHomeland
+);
+
+
+$("loginForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    correctHomeland();
+
+    const name =
+      $("witcherName").value.trim();
+
+    if (!name) {
+      $("loginFeedback").textContent =
+        "A Witcher must have a name.";
+      return;
+    }
+
+    pendingName = name;
+
+    const isTest =
+      ["test", "test witcher"]
+      .includes(name.toLowerCase());
+
+    const email = isTest
+      ? "testwitcher@example.com"
+      : "witcher@example.com";
+
+    const password =
+      $("passphrase").value;
+
+    $("loginButton").disabled = true;
+
+    $("loginFeedback").textContent =
+      "Consulting the ancient records...";
+
+    try {
+
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      $("passphrase").value = "";
+
+    } catch (error) {
+
+      pendingName = "";
+
+      $("loginFeedback").textContent =
+        "The passphrase is incorrect, Witcher, "
+        + "or the records are unavailable.";
+
+      console.error(error.code);
+
+    } finally {
+
+      $("loginButton").disabled = false;
+
+    }
+
+  }
+);
+
+
+onAuthStateChanged(auth, async user => {
+
+  if (unsubscribe) {
+    unsubscribe();
+    unsubscribe = null;
+  }
+
+  if (!user) {
+
+    $("loginScreen").hidden = false;
+    $("gameScreen").hidden = true;
+
+    return;
+
+  }
+
+  if (
+    user.uid !== USERS.witcher &&
+    user.uid !== USERS.test
+  ) {
+
+    await signOut(auth);
+
+    $("loginFeedback").textContent =
+      "This journal is not yours.";
+
+    return;
+
+  }
+
+  try {
+
+    const playerRef = doc(
+      db,
+      "players",
+      user.uid
+    );
+
+    const snapshot = await getDoc(playerRef);
+
+    if (!snapshot.exists()) {
+
+      await setDoc(playerRef, {
+
+        name: pendingName || (
+          user.uid === USERS.test
+            ? "Test Witcher"
+            : "Tare"
+        ),
+
+        homeland: "Doglodi",
+
+        level: 27,
+
+        xp: 0,
+
+        crowns: 0,
+
+        signs: [],
+
+        completedQuests: [],
+
+        completedContracts: [],
+
+        createdAt: serverTimestamp()
+
+      });
+
+    }
+
+    pendingName = "";
+
+    $("testBadge").hidden =
+      user.uid !== USERS.test;
+
+    renderStats();
+
+    unsubscribe = onSnapshot(
+      playerRef,
+      snapshot => {
+
+        if (!snapshot.exists()) return;
+
+        const player = snapshot.data();
+
+        $("characterName").textContent =
+          "Lord " + player.name + " of Doglodi";
+
+        $("xpValue").textContent =
+          player.xp ?? 0;
+
+        $("crownsValue").textContent =
+          player.crowns ?? 0;
+
+        $("signsValue").textContent =
+          (player.signs?.length ?? 0) + "/5";
+
+      },
+      error => {
+        console.error(error.code);
+        $("gameScreen").hidden = true;
+        $("loginScreen").hidden = false;
+        $("loginFeedback").textContent =
+          "The journal could not be loaded.";
+      }
+    );
+
+    $("loginFeedback").textContent = "";
+
+    $("loginScreen").hidden = true;
+
+    $("gameScreen").hidden = false;
+
+  } catch (error) {
+
+    console.error(error.code);
+
+    await signOut(auth);
+
+    $("loginFeedback").textContent =
+      "The journal could not be opened. "
+      + "Contact the Sorceress.";
+
+  }
+
+});
+
+
+function renderStats() {
+
+  const stats = [
+    ["Vitality", 100, "red"],
+    ["Stamina", 80, ""],
+    ["Witcher senses", 95, ""],
+    ["Resistance to hunger", 15, "red"],
+    ["Resistance to good ale", 5, "red"]
+  ];
+
+  $("characterStats").innerHTML =
+    stats.map(([label, value, color]) => `
+
+      <div class="stat">
+
+        <div class="stat-label">
+          <span>${label}</span>
+          <span>${value}/100</span>
+        </div>
+
+        <div class="stat-track">
+          <div class="stat-fill ${color}"
+               style="width:${value}%">
+          </div>
+        </div>
+
+      </div>
+
+    `).join("");
+
+}
+
+
+$("logoutButton").addEventListener(
+  "click",
+  async () => {
+
+    await signOut(auth);
+
+    $("loginForm").reset();
+
+    $("homelandFeedback").hidden = true;
+
+    $("loginFeedback").textContent = "";
+
+  }
+);
+
+</script>
+
 </body>
 </html>
