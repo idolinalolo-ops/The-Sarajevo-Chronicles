@@ -597,9 +597,9 @@ import {
 } from "./firebase.js";
 
 import { mountGameMaster } from "./game-master.js";
-
+import { mountContractMaster } from "./contract-master.js";
 const gameMaster = mountGameMaster();
-  
+  const contractMaster = mountContractMaster();
 const $ = id => document.getElementById(id);
 
 const signs = [
@@ -737,6 +737,7 @@ $("adminForm").addEventListener(
 onAuthStateChanged(auth, async user => {
 
   gameMaster.disconnect();
+  contractMaster.disconnect();
   clearListeners();
   modeVersion++;
 
@@ -841,7 +842,7 @@ function switchMode(mode) {
 subscribeToPlayer(version);
 subscribeToChat(version);
 gameMaster.connect(mode);
-
+contractMaster.connect(mode);
 }
 
 
@@ -1823,7 +1824,7 @@ $("adminLogout").addEventListener(
     modeVersion++;
 
    gameMaster.disconnect();
-
+contractMaster.disconnect();
 await signOut(auth);
 
 $("adminForm").reset();
