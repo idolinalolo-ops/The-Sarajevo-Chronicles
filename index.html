@@ -924,7 +924,9 @@ const SYSTEM_NOTIFICATION_CATEGORIES = new Set([
 document.addEventListener("click", enableQuestSound);
 const questJournal = mountQuestJournal();
   const contractJournal = mountContractJournal();
-  const finalRevelation = mountFinalRevelation();
+  const finalRevelation = mountFinalRevelation({
+  areAlertsReady: () => alertsReady
+});
 const $ = id => document.getElementById(id);
 
 const signs = [
@@ -950,6 +952,7 @@ let allAlerts = [];
 let alertQueue = [];
 let currentNotification = null;
 let acknowledgedAlerts = new Set();
+let alertsReady = false;
 
 let chatMessages = [];
 let witcherReadAt = 0;
@@ -1071,6 +1074,7 @@ function clearSession() {
   alertQueue = [];
   currentNotification = null;
   acknowledgedAlerts = new Set();
+  alertsReady = false;
 
   chatMessages = [];
   witcherReadAt = 0;
@@ -1631,8 +1635,12 @@ function subscribeToAlerts(playerId, version) {
             && alert.id !== currentNotification?.id
         );
 
-        renderAlerts();
-        showNextAlert();
+     alertsReady = true;
+
+renderAlerts();
+showNextAlert();
+
+finalRevelation.evaluate();
 
       },
 
@@ -1748,7 +1756,20 @@ document.addEventListener(
 
   }
 );
-  
+  document.addEventListener(
+  "witcher:final-revelation-closed",
+  () => {
+
+    if (!isWitcher() || !currentPlayerId) return;
+
+    resumeQuestNotifications();
+
+    showNextAlert();
+
+    markChatRead();
+
+  }
+);
 function showNextAlert() {
 
   if (currentNotification) return;
@@ -1796,8 +1817,7 @@ $("acknowledgeMessage").addEventListener(
 document.dispatchEvent(
   new CustomEvent("witcher:alerts-idle")
 );
-    if (!currentNotification) {
-
+if (!currentNotification && !finalRevelation.isActive()) {
       $("openAlerts").focus();
 
       markChatRead();
@@ -2061,6 +2081,7 @@ async function markChatRead() {
   if (activeTab !== "chat") return;
 
   if (currentNotification) return;
+  if (finalRevelation.isActive()) return;
 
   if (document.visibilityState !== "visible") return;
 
