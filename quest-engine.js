@@ -11,9 +11,15 @@ import {
   runTransaction
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
+import {
+  getCharacterStats,
+  getStatChanges
+} from "./character-stats.js";
 
+
+// THE SARAJEVO CHRONICLES
 // QUEST ENGINE
-// The Sarajevo Chronicles
+
 
 const QUEST_IDS = [
   "quest1",
@@ -24,19 +30,64 @@ const QUEST_IDS = [
 ];
 
 
+const REWARD_LABELS = {
+
+  quest1:
+    "+50 Crowns · +18 Vitality · +52 Hunger Resistance",
+
+  quest2:
+    "+150 XP · +15 Vitality · −10 Ale Resistance · Memory unlocked",
+
+  quest3:
+    "+20 Stamina · +15 Vitality · Mysterious Manuscript",
+
+  quest4:
+    "+250 XP · +15 Vitality · +5 Witcher Senses · Destination unlocked",
+
+  quest5:
+    "+10 Vitality · −5 Ale Resistance · Companion unlocked"
+
+};
+
+
+const COMPLETION_MESSAGES = {
+
+  quest1:
+    "The beast has been slain.",
+
+  quest2:
+    "Some memories are worth revisiting.",
+
+  quest3:
+    "Stamina restored. The Path continues.",
+
+  quest4:
+    "Not every battle is won with steel.",
+
+  quest5:
+    "Further resistance is futile."
+
+};
+
+
 // SECURITY
+
 
 function requireSorceress(playerId) {
 
   if (auth.currentUser?.uid !== USERS.admin) {
+
     throw new Error("Sorceress access required.");
+
   }
 
   if (
     playerId !== USERS.test &&
     playerId !== USERS.witcher
   ) {
+
     throw new Error("Invalid Witcher.");
+
   }
 
 }
@@ -44,39 +95,63 @@ function requireSorceress(playerId) {
 
 // REFERENCES
 
+
 function playerRef(playerId) {
+
   return doc(db, "players", playerId);
+
 }
+
 
 function libraryRef(questId) {
+
   return doc(db, "questLibrary", questId);
+
 }
 
+
 function questRef(playerId, questId) {
+
   return doc(
     db, "players", playerId,
     "quests", questId
   );
+
 }
 
+
 function progressRef(playerId, questId) {
+
   return doc(
     db, "players", playerId,
     "questProgress", questId
   );
+
 }
 
+
 function answerRef(playerId, questId) {
+
   return doc(
     db, "players", playerId,
     "questAnswers", questId
   );
+
+}
+
+
+function notificationRef(playerId, eventId) {
+
+  return doc(
+    db, "players", playerId,
+    "messages", eventId
+  );
+
 }
 
 
 // SAFE QUEST DATA
-// Only explicitly permitted fields
-// are copied into the player's journal.
+
 
 function publicQuest(quest) {
 
@@ -93,7 +168,8 @@ function publicQuest(quest) {
 
     completionMode: quest.completionMode,
 
-    rewardLabel: quest.rewardLabel,
+    rewardLabel:
+      REWARD_LABELS[quest.id] || quest.rewardLabel,
 
     answerPlaceholder:
       quest.answerPlaceholder || "",
@@ -109,6 +185,7 @@ function publicQuest(quest) {
 
 // ANSWER NORMALIZATION
 
+
 function normalizeAnswer(answer) {
 
   return String(answer || "")
@@ -122,13 +199,13 @@ function normalizeAnswer(answer) {
 
 // OBJECTIVE VALIDATION
 
-function allObjectivesCompleted(
-  quest,
-  progress
-) {
+
+function allObjectivesCompleted(quest, progress) {
 
   if (!Array.isArray(progress?.objectives)) {
+
     return false;
+
   }
 
   return quest.objectiveIds.every(
@@ -140,6 +217,7 @@ function allObjectivesCompleted(
 
 // REWARD HELPERS
 
+
 function numberOr(value, fallback = 0) {
 
   return Number.isFinite(value)
@@ -148,19 +226,8 @@ function numberOr(value, fallback = 0) {
 
 }
 
-function restoreStat(current, reward) {
 
-  return Math.min(
-    100,
-    Math.max(
-      0,
-      numberOr(current) + numberOr(reward)
-    )
-  );
-
-}
-
-function calculateRewards(player, quest) {
+function calculateRewards(player, quest, completed) {
 
   const rewards = quest.rewards || {};
 
@@ -172,6 +239,11 @@ function calculateRewards(player, quest) {
     ? rewards.items
     : [];
 
+  const stats = getCharacterStats([
+    ...completed,
+    quest.id
+  ]);
+
   return {
 
     xp:
@@ -182,15 +254,7 @@ function calculateRewards(player, quest) {
       numberOr(player.crowns)
       + numberOr(rewards.crowns),
 
-    vitality: restoreStat(
-      numberOr(player.vitality, 100),
-      rewards.vitality
-    ),
-
-    stamina: restoreStat(
-      numberOr(player.stamina, 80),
-      rewards.stamina
-    ),
+    ...stats,
 
     items: [
       ...new Set([
@@ -204,8 +268,98 @@ function calculateRewards(player, quest) {
 }
 
 
+// SYSTEM NOTIFICATIONS
+
+
+function writeQuestUnlocked(
+  transaction,
+  playerId,
+  quest
+) {
+
+  transaction.set(
+    notificationRef(
+      playerId,
+      `unlocked_${quest.id}`
+    ),
+    {
+
+      category: "quest_unlocked",
+
+      sender: "The Path",
+
+      text: `New Quest: ${quest.title}`,
+
+      questId: quest.id,
+
+      questTitle: quest.title,
+
+      createdAt: serverTimestamp()
+
+    }
+  );
+
+}
+
+
+function writeQuestCompleted(
+  transaction,
+  playerId,
+  quest,
+  nextQuest
+) {
+
+  const rewards = quest.rewards || {};
+
+  transaction.set(
+    notificationRef(
+      playerId,
+      `completed_${quest.id}`
+    ),
+    {
+
+      category: "quest_completed",
+
+      sender: "The Path",
+
+      text: `Quest Completed: ${quest.title}`,
+
+      questId: quest.id,
+
+      questTitle: quest.title,
+
+      xp: numberOr(rewards.xp),
+
+      crowns: numberOr(rewards.crowns),
+
+      statChanges: getStatChanges(quest.id),
+
+      items: Array.isArray(rewards.items)
+        ? rewards.items
+        : [],
+
+      rewardLabel:
+        REWARD_LABELS[quest.id] || quest.rewardLabel,
+
+      flavorText:
+        COMPLETION_MESSAGES[quest.id] || "",
+
+      nextQuestTitle:
+        nextQuest?.title || null,
+
+      finalQuest:
+        quest.id === "quest5",
+
+      createdAt: serverTimestamp()
+
+    }
+  );
+
+}
+
+
 // INITIALIZE GAME
-// Unlocks only the first quest.
+
 
 export async function startQuestGame(playerId) {
 
@@ -226,15 +380,19 @@ export async function startQuestGame(playerId) {
     );
 
     if (!playerSnapshot.exists()) {
+
       throw new Error(
         "The Witcher must enter the journal first."
       );
+
     }
 
     if (!firstQuestSnapshot.exists()) {
+
       throw new Error(
         "Quest Library is unavailable."
       );
+
     }
 
     const player = playerSnapshot.data();
@@ -259,13 +417,14 @@ export async function startQuestGame(playerId) {
       {
 
         gameStarted: true,
+
         gameStartedAt: serverTimestamp(),
 
         currentQuestId: quest.id,
+
         currentQuest: quest.title,
 
-        vitality: 100,
-        stamina: 80,
+        ...getCharacterStats([]),
 
         awaitingManualUnlock: null,
 
@@ -276,10 +435,18 @@ export async function startQuestGame(playerId) {
       }
     );
 
+    writeQuestUnlocked(
+      transaction,
+      playerId,
+      quest
+    );
+
     return {
 
       status: "started",
+
       questId: quest.id,
+
       title: quest.title
 
     };
@@ -290,8 +457,7 @@ export async function startQuestGame(playerId) {
 
 
 // COMPLETE QUEST
-// Supports automatic, manual
-// and answer-based progression.
+
 
 export async function completeQuest(
   playerId,
@@ -302,7 +468,9 @@ export async function completeQuest(
   requireSorceress(playerId);
 
   if (!QUEST_IDS.includes(questId)) {
+
     throw new Error("Invalid quest.");
+
   }
 
   const manualApproval =
@@ -331,13 +499,17 @@ export async function completeQuest(
       !questSnapshot.exists() ||
       !privateSnapshot.exists()
     ) {
+
       throw new Error(
         "Required quest records are missing."
       );
+
     }
 
     const player = playerSnapshot.data();
+
     const activeQuest = questSnapshot.data();
+
     const quest = privateSnapshot.data();
 
     const progress = progressSnapshot.exists()
@@ -350,7 +522,9 @@ export async function completeQuest(
       ? player.completedQuests
       : [];
 
-    // Prevent duplicate rewards.
+
+    // PREVENT DUPLICATE REWARDS
+
 
     if (
       completed.includes(questId) ||
@@ -376,6 +550,7 @@ export async function completeQuest(
 
 
     // ANSWER-BASED QUEST
+
 
     if (quest.completionMode === "answer") {
 
@@ -412,7 +587,9 @@ export async function completeQuest(
 
     } else {
 
+
       // OBJECTIVE-BASED QUEST
+
 
       if (
         !progress?.submitted ||
@@ -452,6 +629,7 @@ export async function completeQuest(
 
     // PREPARE NEXT QUEST
 
+
     let nextQuest = null;
 
     const autoUnlock =
@@ -469,13 +647,17 @@ export async function completeQuest(
       );
 
       if (!nextSnapshot.exists()) {
+
         throw new Error("Next quest is missing.");
+
       }
 
       if (existingNext.exists()) {
+
         throw new Error(
           "Next quest already exists. Check game state."
         );
+
       }
 
       nextQuest = nextSnapshot.data();
@@ -485,9 +667,11 @@ export async function completeQuest(
 
     // AWARD REWARDS
 
+
     const rewards = calculateRewards(
       player,
-      quest
+      quest,
+      completed
     );
 
     const playerUpdate = {
@@ -500,6 +684,7 @@ export async function completeQuest(
       ],
 
       currentQuestId: null,
+
       currentQuest: "Awaiting your next contract",
 
       awaitingManualUnlock: null,
@@ -511,6 +696,7 @@ export async function completeQuest(
 
 
     // AUTOMATIC NEXT QUEST
+
 
     if (nextQuest) {
 
@@ -527,7 +713,9 @@ export async function completeQuest(
 
     } else if (quest.nextQuest) {
 
-      // Wait for the Sorceress.
+
+      // WAIT FOR THE SORCERESS
+
 
       playerUpdate.awaitingManualUnlock =
         quest.nextQuest;
@@ -546,13 +734,17 @@ export async function completeQuest(
 
 
     // ATOMIC COMPLETION
-    // Rewards and quest state change together.
+
 
     transaction.update(
       questRef(playerId, questId),
       {
 
         status: "completed",
+
+        rewardLabel:
+          REWARD_LABELS[questId] || quest.rewardLabel,
+
         completedAt: serverTimestamp()
 
       }
@@ -563,14 +755,28 @@ export async function completeQuest(
       playerUpdate
     );
 
+
+    // QUEST COMPLETION NOTIFICATION
+
+
+    writeQuestCompleted(
+      transaction,
+      playerId,
+      quest,
+      nextQuest
+    );
+
+
     return {
 
       status: "completed",
 
       questId: questId,
+
       title: quest.title,
 
-      rewardLabel: quest.rewardLabel,
+      rewardLabel:
+        REWARD_LABELS[questId] || quest.rewardLabel,
 
       nextQuestUnlocked:
         nextQuest?.id || null,
@@ -589,7 +795,7 @@ export async function completeQuest(
 
 
 // MANUAL QUEST UNLOCK
-// Used when the Sorceress meets the Witcher.
+
 
 export async function unlockNextQuest(playerId) {
 
@@ -602,7 +808,9 @@ export async function unlockNextQuest(playerId) {
     );
 
     if (!playerSnapshot.exists()) {
+
       throw new Error("Witcher record missing.");
+
     }
 
     const player = playerSnapshot.data();
@@ -634,7 +842,9 @@ export async function unlockNextQuest(playerId) {
     );
 
     if (!privateSnapshot.exists()) {
+
       throw new Error("Quest Library entry missing.");
+
     }
 
     if (existingQuest.exists()) {
@@ -657,6 +867,7 @@ export async function unlockNextQuest(playerId) {
       {
 
         currentQuestId: quest.id,
+
         currentQuest: quest.title,
 
         awaitingManualUnlock: null
@@ -664,10 +875,18 @@ export async function unlockNextQuest(playerId) {
       }
     );
 
+    writeQuestUnlocked(
+      transaction,
+      playerId,
+      quest
+    );
+
     return {
 
       status: "unlocked",
+
       questId: quest.id,
+
       title: quest.title
 
     };
