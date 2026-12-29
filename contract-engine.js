@@ -165,9 +165,6 @@ function publicContract(contract) {
       contract.answerPlaceholder ||
       "Trust your memory...",
 
-    illustrationAssetId:
-      contract.illustrationAssetId || null,
-
     rewardLabel: "Reward classified",
 
     status: "discovered",
