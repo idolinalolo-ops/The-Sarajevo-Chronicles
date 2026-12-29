@@ -449,7 +449,8 @@ export async function discoverContract(
 
 export async function completeContract(
   playerId,
-  contractId
+  contractId,
+  approvedSubmissionKey = null
 ) {
 
   requireSorceress(playerId);
@@ -570,28 +571,46 @@ export async function completeContract(
 
         (player.completedQuests || [])
           .includes(requiredQuest);
+const manualApproval =
+  approvedSubmissionKey !== null &&
+  approvedSubmissionKey === submissionKey;
 
+const previouslyApproved =
+  discoveredContract.approvedSubmissionKey ===
+  submissionKey;
+
+const answerApproved =
+  manualApproval || previouslyApproved;
+
+if (
+  approvedSubmissionKey !== null &&
+  !manualApproval
+) {
+  return {
+    status: "submission-changed"
+  };
+}
       const previouslyProcessed =
 
         discoveredContract.lastProcessedSubmission ===
           submissionKey;
 
-      if (
-        previouslyProcessed &&
-        !(
-          discoveredContract.answerStatus ===
-            "awaiting_quest_completion" &&
-          questRequirementMet
-        )
-      ) {
 
-        return {
-          status: "already-processed"
-        };
+if (
+  previouslyProcessed &&
+  !manualApproval &&
+  !(
+    discoveredContract.answerStatus ===
+      "awaiting_quest_completion" &&
+    questRequirementMet
+  )
+) {
 
-      }
+  return {
+    status: "already-processed"
+  };
 
-
+}
       // CHECK THE SUBMITTED ANSWER
 
       const normalizedAnswer =
@@ -605,12 +624,15 @@ export async function completeContract(
 
           .map(normalizeContractText);
 
-      if (
-        !normalizedAnswer ||
-        !acceptedAnswers.includes(
-          normalizedAnswer
-        )
-      ) {
+     if (
+  !answerApproved &&
+  (
+    !normalizedAnswer ||
+    !acceptedAnswers.includes(
+      normalizedAnswer
+    )
+  )
+) {
 
         transaction.update(
           cRef,
@@ -679,7 +701,8 @@ export async function completeContract(
 
             answerStatus:
               "awaiting_quest_completion",
-
+approvedSubmissionKey:
+  answerApproved ? submissionKey : null,
             feedback:
               privateContract.waitingMessage ||
               "Another task must be completed first.",
@@ -773,7 +796,11 @@ export async function completeContract(
           status: "completed",
 
           answerStatus: "correct",
+completionMethod:
+  answerApproved ? "manual" : "automatic",
 
+approvedSubmissionKey:
+  answerApproved ? submissionKey : null,
           feedback: "Contract fulfilled.",
 
           reward: {
