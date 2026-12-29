@@ -1585,14 +1585,23 @@ function subscribeToAlerts(playerId, version) {
             )
         );
 
-        systemNotifications.forEach(message => {
+       systemNotifications.forEach(message => {
 
-          queueQuestNotification(
-            message.id,
-            message
-          );
+  if (!message.createdAt) return;
 
-        });
+  const notificationId =
+    message.id
+    + "_"
+    + message.createdAt.seconds
+    + "_"
+    + message.createdAt.nanoseconds;
+
+  queueQuestNotification(
+    notificationId,
+    message
+  );
+
+});
 
 
         // SORCERESS ALERTS
