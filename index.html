@@ -175,7 +175,71 @@
   filter: brightness(0) saturate(100%)
           invert(75%) sepia(25%);
 }
+.inventory-sign.acquired {
+  border-color: #b29a70;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(178,154,112,.13),
+    rgba(20,17,12,.35)
+  );
+}
 
+.inventory-sign.acquired img {
+  filter: brightness(0)
+          saturate(100%)
+          invert(75%)
+          sepia(25%)
+          drop-shadow(0 0 6px #b29a7055);
+}
+
+.inventory-sign.newly-acquired {
+  animation: inventoryUnlock 2.2s ease both;
+}
+
+.inventory-sign.newly-acquired img {
+  animation: inventorySignReveal 1.8s ease both;
+}
+
+@keyframes inventoryUnlock {
+  0% {
+    box-shadow: 0 0 0 transparent;
+  }
+
+  40% {
+    border-color: #e6d7b9;
+    box-shadow:
+      0 0 24px rgba(178,154,112,.65),
+      inset 0 0 20px rgba(178,154,112,.2);
+  }
+
+  100% {
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes inventorySignReveal {
+  0% {
+    opacity: .2;
+    transform: scale(.65);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inventory-sign.newly-acquired,
+  .inventory-sign.newly-acquired img {
+    animation: none !important;
+  }
+}
 .inventory-sign p {
   font-size: 11px;
   letter-spacing: 2px;
@@ -949,7 +1013,8 @@ let currentPlayerId = null;
 let pendingName = "";
 let playerData = null;
 let activeTab = "character";
-
+let previousInventorySigns = null;
+let pendingSignAnimations = new Set();
 let allAlerts = [];
 let alertQueue = [];
 let currentNotification = null;
@@ -1060,7 +1125,10 @@ $("loginForm").addEventListener(
 // SESSION MANAGEMENT
 
 function clearSession() {
-
+  previousInventorySigns = null;
+  pendingSignAnimations.clear();
+  $("inventoryGrid").replaceChildren();
+  
   characterPortrait.disconnect();
     disconnectQuestNotifications();
     questJournal.disconnect();
@@ -1273,7 +1341,9 @@ function showTab(tab) {
     });
 
   window.scrollTo(0, 0);
-
+  if (tab === "inventory") {
+    playInventoryAnimations();
+  }
   if (tab === "chat") {
 
     $("chatMessages").scrollTop =
@@ -1320,6 +1390,11 @@ $("goToQuests").addEventListener(
   () => showTab("quests")
 );
 
+  
+document.addEventListener(
+  "visibilitychange",
+  playInventoryAnimations
+);
 
 // CHARACTER PROFILE
 
@@ -1494,27 +1569,106 @@ function renderContracts(player) {
 
 function renderInventory(acquired) {
 
-  $("inventoryGrid").innerHTML =
-    signs.map(sign => `
+  const grid = $("inventoryGrid");
+  const current = new Set(acquired);
 
-      <div class="inventory-sign ${
-        acquired.includes(sign) ? "acquired" : ""
-      }">
+  if (playerData) {
+
+    if (previousInventorySigns !== null) {
+
+      acquired.forEach(sign => {
+
+        if (!previousInventorySigns.has(sign)) {
+          pendingSignAnimations.add(sign);
+        }
+
+      });
+
+    }
+
+    previousInventorySigns = current;
+
+    pendingSignAnimations.forEach(sign => {
+
+      if (!current.has(sign)) {
+        pendingSignAnimations.delete(sign);
+      }
+
+    });
+
+  }
+
+  if (!grid.children.length) {
+
+    grid.innerHTML = signs.map(sign => `
+
+      <div class="inventory-sign"
+           data-sign="${sign}">
 
         <img src="assets/${sign}.png"
              alt="${sign.toUpperCase()}">
 
         <p>${sign.toUpperCase()}</p>
 
-        <small>
-          ${acquired.includes(sign)
-            ? "Acquired"
-            : "Locked"}
-        </small>
+        <small>Locked</small>
 
       </div>
 
     `).join("");
+
+  }
+
+  grid.querySelectorAll(".inventory-sign")
+    .forEach(card => {
+
+      const sign = card.dataset.sign;
+      const unlocked = current.has(sign);
+
+      card.classList.toggle(
+        "acquired",
+        unlocked
+      );
+
+      card.querySelector("small").textContent =
+        unlocked ? "Acquired" : "Locked";
+
+      if (!unlocked) {
+        card.classList.remove("newly-acquired");
+      }
+
+    });
+
+  if (activeTab === "inventory") {
+    playInventoryAnimations();
+  }
+
+}
+
+
+function playInventoryAnimations() {
+
+  if (activeTab !== "inventory") return;
+
+  if (document.visibilityState !== "visible") return;
+
+  const grid = $("inventoryGrid");
+
+  grid.querySelectorAll(".inventory-sign.acquired")
+    .forEach(card => {
+
+      const sign = card.dataset.sign;
+
+      if (!pendingSignAnimations.has(sign)) return;
+
+      pendingSignAnimations.delete(sign);
+
+      card.classList.remove("newly-acquired");
+
+      void card.offsetWidth;
+
+      card.classList.add("newly-acquired");
+
+    });
 
 }
 
