@@ -241,3 +241,143 @@ button:disabled {
     transition: none !important;
   }
 }
+/* ========================================
+   FINAL VISUAL POLISH
+   ======================================== */
+
+/* QUEST & CONTRACT OBJECTIVES */
+
+#questList .qj-objective,
+#contractList .hc-objective {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+  text-transform: none;
+  color: var(--ivory);
+}
+
+/* CUSTOM WITCHER CHECKBOXES */
+
+#questList .qj-objective input[type="checkbox"],
+#contractList .hc-objective input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  background: rgba(20, 17, 12, 0.65);
+  cursor: pointer;
+}
+
+#questList .qj-objective input[type="checkbox"]:checked,
+#contractList .hc-objective input[type="checkbox"]:checked {
+  background: #514632;
+  border-color: #c6b18a;
+}
+
+#questList .qj-objective input[type="checkbox"]:checked::after,
+#contractList .hc-objective input[type="checkbox"]:checked::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid #e6d7b9;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+#questList .qj-objective input[type="checkbox"]:disabled,
+#contractList .hc-objective input[type="checkbox"]:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+#questList .qj-objective input[type="checkbox"]:focus-visible,
+#contractList .hc-objective input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+#questList .qj-objective.done {
+  color: #a8c995;
+}
+/* COMPACT LOCKED QUESTS */
+
+#questList .quest-card.locked {
+  padding: 14px 16px;
+  margin: 10px 0;
+}
+
+#questList .quest-card.locked .eyebrow {
+  margin: 4px 0 10px;
+}
+
+#questList .quest-card.locked h3 {
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+#questList .quest-card.locked .subtitle {
+  margin: 8px 0 4px;
+  font-size: 14px;
+}
+
+/* COMPACT LOCKED CONTRACTS */
+
+#contractList .hc-card.hc-locked {
+  padding: 14px 16px;
+  margin: 10px 0;
+  gap: 12px;
+}
+
+#contractList .hc-locked .eyebrow {
+  margin: 4px 0 8px;
+  letter-spacing: 3px;
+}
+
+#contractList .hc-locked h3 {
+  margin: 8px 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+#contractList .hc-locked .subtitle {
+  margin: 8px 0 4px;
+  font-size: 14px;
+}
+
+#contractList .hc-locked img {
+  width: 28px;
+  flex-shrink: 0;
+}
+/* JOURNAL PROGRESS BARS */
+
+#questList .qj-progress,
+#contractList .hc-progress {
+  height: 6px;
+  background: rgba(15, 12, 8, 0.55);
+  border: 1px solid rgba(178, 154, 112, 0.35);
+}
+
+#questList .qj-progress-fill,
+#contractList .hc-progress-fill {
+  background: linear-gradient(
+    90deg,
+    #8d7753,
+    #c6b18a
+  );
+}
+
