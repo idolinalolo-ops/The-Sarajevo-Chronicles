@@ -16,7 +16,8 @@ import {
   onSnapshot,
   collection,
   addDoc,
-  serverTimestamp
+  serverTimestamp,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -51,6 +52,7 @@ export {
   updateDoc,
   onSnapshot,
   collection,
-  addDoc,
-  serverTimestamp
+   addDoc,
+  serverTimestamp,
+  runTransaction
 };
