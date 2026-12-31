@@ -544,10 +544,10 @@ textarea {
       Activate Final Revelation
     </button>
 
-    <p class="footer-note">
-      Five Signs required.
-      Awaiting your command.
-    </p>
+   <p class="footer-note">
+  Destiny unfolds automatically.
+  Manual activation available as a fallback.
+</p>
 
   </section>
 
@@ -598,6 +598,10 @@ import {
 
 import { mountGameMaster } from "./game-master.js";
 import { mountContractMaster } from "./contract-master.js";
+  import {
+  isRevelationEligible,
+  activateFinalRevelation
+} from "./revelation-engine.js";
 const contractMaster = mountContractMaster({
 
   onBusyChange: () => gameMaster.refresh()
@@ -609,16 +613,26 @@ const gameMaster = mountGameMaster({
   isContractBusy: () =>
     contractMaster.isBusy(),
 
-  beforeReset: () =>
-    contractMaster.disconnect(),
+beforeReset: () => {
 
-  afterReset: () => {
+  revelationPaused = true;
+  contractMaster.disconnect();
+  renderReveal();
 
-    if (auth.currentUser?.uid === USERS.admin) {
-      contractMaster.connect("test");
-    }
+},
 
+afterReset: () => {
+
+  revelationPaused = false;
+
+  if (auth.currentUser?.uid === USERS.admin) {
+    contractMaster.connect("test");
   }
+
+  renderReveal();
+  evaluateAutomaticRevelation();
+
+}
 
 });
 const $ = id => document.getElementById(id);
@@ -684,6 +698,8 @@ let selectedPlayer = USERS.test;
 let playerData = null;
 let revealActive = false;
 let controlReady = false;
+  let revelationBusy = false;
+let revelationPaused = false;
 
 let listeners = [];
 let modeVersion = 0;
@@ -919,8 +935,9 @@ function subscribeToPlayer(version) {
           ? snapshot.data()
           : null;
 
-        renderPlayer(playerData);
-        renderReveal();
+       renderPlayer(playerData);
+renderReveal();
+evaluateAutomaticRevelation();
 
       },
 
@@ -951,10 +968,11 @@ function subscribeToPlayer(version) {
 
         controlReady = true;
 
-        revealActive =
-          snapshot.data()?.revealActive === true;
+      revealActive =
+  snapshot.data()?.revealActive === true;
 
-        renderReveal();
+renderReveal();
+evaluateAutomaticRevelation();
 
       },
 
@@ -1713,7 +1731,62 @@ $("chatForm").addEventListener(
 
 
 // FINAL REVELATION
+async function evaluateAutomaticRevelation() {
 
+  if (
+    !isSorceress() ||
+    !controlReady ||
+    revealActive ||
+    revelationBusy ||
+    revelationPaused ||
+    !isRevelationEligible(playerData)
+  ) {
+    return;
+  }
+
+  const target = selectedPlayer;
+  const version = modeVersion;
+
+  revelationBusy = true;
+
+  renderReveal();
+
+  try {
+
+    const activated =
+      await activateFinalRevelation(target);
+
+    if (version !== modeVersion) return;
+
+    if (activated) {
+      revealActive = true;
+    }
+
+  } catch (error) {
+
+    console.error(
+      "Automatic Revelation:",
+      error.code || error.message
+    );
+
+    if (version === modeVersion) {
+
+      $("revealStatus").textContent =
+        "Automatic activation failed. Manual fallback available.";
+
+    }
+
+  } finally {
+
+    revelationBusy = false;
+
+    if (version === modeVersion) {
+      renderReveal();
+    }
+
+  }
+
+}
 function hasAllSigns() {
 
   const acquired = Array.isArray(playerData?.signs)
@@ -1731,16 +1804,28 @@ function hasAllSigns() {
 
 function renderReveal() {
 
-  $("revealButton").disabled =
-    !controlReady || !hasAllSigns() || revealActive;
+  const eligible =
+    isRevelationEligible(playerData);
 
-  $("revealStatus").textContent = !controlReady
-    ? "Awaiting control records..."
-    : revealActive
-      ? "Revelation activated"
-      : hasAllSigns()
-        ? "All Signs acquired. Awaiting your command."
-        : "Locked — Five Signs required.";
+  $("revealButton").disabled =
+    !controlReady ||
+    !eligible ||
+    revealActive ||
+    revelationBusy ||
+    revelationPaused;
+
+  $("revealStatus").textContent =
+    revelationPaused
+      ? "Automatic Revelation paused."
+      : !controlReady
+        ? "Awaiting control records..."
+        : revealActive
+          ? "Revelation activated"
+          : revelationBusy
+            ? "Activating Final Revelation..."
+            : eligible
+              ? "All conditions fulfilled."
+              : "Locked — Complete all Quests and Contracts.";
 
 }
 
