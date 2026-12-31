@@ -190,9 +190,14 @@ $("gmReset").disabled =
   || playerId !== USERS.test
   || isContractBusy();
 
-$("testMode").disabled = resetting || busy;
-$("liveMode").disabled = resetting || busy;
-$("adminLogout").disabled = resetting || busy;
+$("testMode").disabled =
+  resetting || busy || isContractBusy();
+
+$("liveMode").disabled =
+  resetting || busy || isContractBusy();
+
+$("adminLogout").disabled =
+  resetting || busy || isContractBusy();
 
     $("gmMode").textContent =
       mode.toUpperCase() + " MODE";
@@ -698,7 +703,7 @@ $("gmReset").addEventListener(
 
     if (confirmation !== "RESET") return;
 if (isContractBusy()) {
-  feedback("Wait for contract processing to finish.");
+  feedback("Wait for automatic processing to finish.");
   return;
 }
 
