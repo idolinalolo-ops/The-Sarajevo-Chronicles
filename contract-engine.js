@@ -777,53 +777,7 @@ approvedSubmissionKey:
         ])
 
       ];
-// AUTOMATIC FINAL REVELATION
 
-const allMainQuestsCompleted = [
-  "quest1",
-  "quest2",
-  "quest3",
-  "quest4",
-  "quest5"
-].every(
-  questId =>
-    (player.completedQuests || [])
-      .includes(questId)
-);
-
-const allHiddenContractsCompleted =
-  CONTRACT_IDS.every(
-    id => completedContracts.includes(id)
-  );
-
-const allSignsCollected =
-  VALID_SIGNS.every(
-    value => signs.includes(value)
-  );
-
-const revealAlreadyActive =
-  gameControlSnapshot.exists() &&
-  gameControlSnapshot.data().revealActive === true;
-
-if (
-  allMainQuestsCompleted &&
-  allHiddenContractsCompleted &&
-  allSignsCollected &&
-  !revealAlreadyActive
-) {
-
-  transaction.set(
-    gameControlRef,
-    {
-      revealActive: true,
-      revealedAt: serverTimestamp()
-    },
-    {
-      merge: true
-    }
-  );
-
-}
 
       // AWARD THE SIGN
 
