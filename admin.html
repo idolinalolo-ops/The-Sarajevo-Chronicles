@@ -610,8 +610,8 @@ const contractMaster = mountContractMaster({
 
 const gameMaster = mountGameMaster({
 
-  isContractBusy: () =>
-    contractMaster.isBusy(),
+ isContractBusy: () =>
+  contractMaster.isBusy() || revelationBusy,
 
 beforeReset: () => {
 
@@ -1749,7 +1749,8 @@ async function evaluateAutomaticRevelation() {
 
   revelationBusy = true;
 
-  renderReveal();
+gameMaster.refresh();
+renderReveal();
 
   try {
 
@@ -1779,7 +1780,7 @@ async function evaluateAutomaticRevelation() {
   } finally {
 
     revelationBusy = false;
-
+gameMaster.refresh();
     if (version === modeVersion) {
       renderReveal();
     }
