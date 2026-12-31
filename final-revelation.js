@@ -22,7 +22,8 @@ const SIGNS = [
 
 
 export function mountFinalRevelation({
-  areAlertsReady = () => false
+  areAlertsReady = () => false,
+  isFinalRewardFinished = () => false
 } = {}) {
   
   let playerId = null;
@@ -128,26 +129,35 @@ export function mountFinalRevelation({
   }
 
 
-  function canStart() {
+ 
 
-    if (!isAuthorized()) return false;
-      if (!areAlertsReady()) return false;
+function canStart() {
 
-    if (isQuestNotificationBusy()) {
-      return false;
-    }
+  if (!isAuthorized()) return false;
 
-    const alert = document.getElementById(
-      "notificationOverlay"
-    );
+  if (!areAlertsReady()) return false;
 
-    if (alert && !alert.hidden) {
-      return false;
-    }
-
-    return true;
-
+  if (!isFinalRewardFinished(player)) {
+    return false;
   }
+
+  if (isQuestNotificationBusy()) {
+    return false;
+  }
+
+  const alert = document.getElementById(
+    "notificationOverlay"
+  );
+
+  if (alert && !alert.hidden) {
+    return false;
+  }
+
+  return true;
+
+}
+
+
 
 
   // LOCAL REVEAL STATE
