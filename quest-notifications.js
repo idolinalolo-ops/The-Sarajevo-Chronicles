@@ -1,6 +1,7 @@
 
 let notificationQueue = [];
 let isPlaying = false;
+let activeNotificationId = null;
 let notificationTimer = null;
 let nextTimer = null;
 let activePlayer = null;
@@ -506,7 +507,7 @@ export function disconnectQuestNotifications() {
   notificationQueue = [];
 
   isPlaying = false;
-
+activeNotificationId = null;
   activePlayer = null;
 
   seen = new Set();
@@ -551,6 +552,17 @@ export function isQuestNotificationBusy() {
 
 }
 
+export function hasQuestNotificationFinished(id) {
+
+  return Boolean(
+    activePlayer &&
+    id &&
+    seen.has(id) &&
+    activeNotificationId !== id
+  );
+
+}
+
 export function resumeQuestNotifications() {
 
   showNextNotification();
@@ -580,7 +592,10 @@ export function queueQuestNotification(
 
   }
 
-  if (seen.has(id)) return;
+  if (
+  seen.has(id) ||
+  activeNotificationId === id
+) return;
 
   if (
     notificationQueue.some(
@@ -771,9 +786,10 @@ function showNextNotification() {
   if (document.body.classList.contains("fr-active")) return;
 
   const { id, data } =
-    notificationQueue.shift();
+  notificationQueue.shift();
 
-  isPlaying = true;
+isPlaying = true;
+activeNotificationId = id;
 
   const hud = initializeHUD();
 
@@ -1018,9 +1034,7 @@ if (contractDiscovered) {
     element("div", "wn-timer")
   );
 
-  hud.replaceChildren(notification);
-
-  markAsSeen(id);
+hud.replaceChildren(notification);
 
  if (completed || contractCompleted) {
 
@@ -1037,8 +1051,11 @@ if (contractDiscovered) {
 
     nextTimer = setTimeout(() => {
 
-      notification.remove();
+     notification.remove();
 
+markAsSeen(id);
+
+activeNotificationId = null;
 isPlaying = false;
 
 showNextNotification();
