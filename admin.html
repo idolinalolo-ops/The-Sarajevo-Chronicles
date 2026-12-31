@@ -616,6 +616,12 @@ const gameMaster = mountGameMaster({
 beforeReset: () => {
 
   revelationPaused = true;
+  revelationError = false;
+
+  playerData = null;
+  controlReady = false;
+  revealActive = false;
+
   contractMaster.disconnect();
   renderReveal();
 
@@ -698,8 +704,9 @@ let selectedPlayer = USERS.test;
 let playerData = null;
 let revealActive = false;
 let controlReady = false;
-  let revelationBusy = false;
+let revelationBusy = false;
 let revelationPaused = false;
+let revelationError = false;
 
 let listeners = [];
 let modeVersion = 0;
@@ -817,7 +824,9 @@ function switchMode(mode) {
   if (!isSorceress()) return;
 if (
   gameMaster.isBusy() ||
-  contractMaster.isBusy()
+  contractMaster.isBusy() ||
+  revelationBusy ||
+  revelationPaused
 ) {
 
   alert(
@@ -840,6 +849,7 @@ if (
   playerData = null;
   revealActive = false;
   controlReady = false;
+  revelationError = false;
 
   chatMessages = [];
   sorceressReadAt = 0;
@@ -1730,8 +1740,13 @@ $("chatForm").addEventListener(
 );
 
 
+//FINAL REVELATION 
+  
 // FINAL REVELATION
-async function evaluateAutomaticRevelation() {
+
+async function evaluateAutomaticRevelation(
+  manual = false
+) {
 
   if (
     !isSorceress() ||
@@ -1739,7 +1754,8 @@ async function evaluateAutomaticRevelation() {
     revealActive ||
     revelationBusy ||
     revelationPaused ||
-    !isRevelationEligible(playerData)
+    !isRevelationEligible(playerData) ||
+    (revelationError && !manual)
   ) {
     return;
   }
@@ -1748,9 +1764,10 @@ async function evaluateAutomaticRevelation() {
   const version = modeVersion;
 
   revelationBusy = true;
+  revelationError = false;
 
-gameMaster.refresh();
-renderReveal();
+  gameMaster.refresh();
+  renderReveal();
 
   try {
 
@@ -1766,39 +1783,25 @@ renderReveal();
   } catch (error) {
 
     console.error(
-      "Automatic Revelation:",
+      "Final Revelation:",
       error.code || error.message
     );
 
     if (version === modeVersion) {
-
-      $("revealStatus").textContent =
-        "Automatic activation failed. Manual fallback available.";
-
+      revelationError = true;
     }
 
   } finally {
 
     revelationBusy = false;
-gameMaster.refresh();
+
+    gameMaster.refresh();
+
     if (version === modeVersion) {
       renderReveal();
     }
 
   }
-
-}
-function hasAllSigns() {
-
-  const acquired = Array.isArray(playerData?.signs)
-    ? playerData.signs.map(
-        sign => String(sign).toLowerCase()
-      )
-    : [];
-
-  return signs.every(
-    sign => acquired.includes(sign)
-  );
 
 }
 
@@ -1809,6 +1812,7 @@ function renderReveal() {
     isRevelationEligible(playerData);
 
   $("revealButton").disabled =
+    !isSorceress() ||
     !controlReady ||
     !eligible ||
     revealActive ||
@@ -1824,9 +1828,11 @@ function renderReveal() {
           ? "Revelation activated"
           : revelationBusy
             ? "Activating Final Revelation..."
-            : eligible
-              ? "All conditions fulfilled."
-              : "Locked — Complete all Quests and Contracts.";
+            : revelationError
+              ? "Activation failed. Manual retry available."
+              : eligible
+                ? "All conditions fulfilled."
+                : "Locked — Complete all Quests and Contracts.";
 
 }
 
@@ -1836,14 +1842,13 @@ $("revealButton").addEventListener(
   async () => {
 
     if (
-      !isSorceress()
-      || !controlReady
-      || !hasAllSigns()
-      || revealActive
+      !isSorceress() ||
+      !controlReady ||
+      revealActive ||
+      revelationBusy ||
+      revelationPaused ||
+      !isRevelationEligible(playerData)
     ) return;
-
-    const target = selectedPlayer;
-    const version = modeVersion;
 
     if (
       !confirm(
@@ -1853,41 +1858,11 @@ $("revealButton").addEventListener(
       )
     ) return;
 
-    $("revealButton").disabled = true;
-
-    try {
-
-      await setDoc(
-
-        doc(db, "players", target,
-            "controls", "game"),
-
-        {
-          revealActive: true,
-          revealedAt: serverTimestamp()
-        },
-
-        {merge: true}
-
-      );
-
-    } catch (error) {
-
-      if (version === modeVersion) {
-
-        renderReveal();
-
-        $("revealStatus").textContent =
-          "Revelation could not be activated.";
-
-      }
-
-      console.error(error.code);
-
-    }
+    await evaluateAutomaticRevelation(true);
 
   }
 );
+
 
 
 // ACTIVITY LOG
@@ -1939,7 +1914,9 @@ $("adminLogout").addEventListener(
   async () => {
 if (
   gameMaster.isBusy() ||
-  contractMaster.isBusy()
+  contractMaster.isBusy() ||
+  revelationBusy ||
+  revelationPaused
 ) {
 
   alert(
