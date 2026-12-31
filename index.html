@@ -971,8 +971,9 @@ import { renderCharacterStats } from "./character-stats.js";
   connectQuestNotifications,
   disconnectQuestNotifications,
   queueQuestNotification,
-  isQuestNotificationBusy,
-  resumeQuestNotifications
+ isQuestNotificationBusy,
+resumeQuestNotifications,
+hasQuestNotificationFinished
 } from "./quest-notifications.js";
 import {
   mountFinalRevelation
@@ -990,8 +991,13 @@ document.addEventListener("click", enableQuestSound);
 const questJournal = mountQuestJournal();
   const characterPortrait = mountCharacterPortrait();
   const contractJournal = mountContractJournal();
-  const finalRevelation = mountFinalRevelation({
-  areAlertsReady: () => alertsReady
+const finalRevelation = mountFinalRevelation({
+
+  areAlertsReady: () => alertsReady,
+
+  isFinalRewardFinished:
+    player => isFinalRewardFinished(player)
+
 });
 const $ = id => document.getElementById(id);
 
@@ -1020,6 +1026,7 @@ let alertQueue = [];
 let currentNotification = null;
 let acknowledgedAlerts = new Set();
 let alertsReady = false;
+  let receivedSystemNotifications = [];
 
 let chatMessages = [];
 let witcherReadAt = 0;
@@ -1146,6 +1153,7 @@ function clearSession() {
   currentNotification = null;
   acknowledgedAlerts = new Set();
   alertsReady = false;
+  receivedSystemNotifications = [];
 
   chatMessages = [];
   witcherReadAt = 0;
@@ -1718,6 +1726,42 @@ function saveAcknowledgedAlerts() {
 }
 
 
+function isFinalRewardFinished(player) {
+
+  const completedAt =
+    player?.lastContractCompletedAt;
+
+  if (!alertsReady || !completedAt) {
+    return false;
+  }
+
+  const finalReward =
+    receivedSystemNotifications.find(
+      message =>
+        message.category === "contract_completed" &&
+        Number(message.signsCollected) === 5 &&
+        message.createdAt?.seconds ===
+          completedAt.seconds &&
+        message.createdAt?.nanoseconds ===
+          completedAt.nanoseconds
+    );
+
+  if (!finalReward) return false;
+
+  const notificationId =
+    finalReward.id
+    + "_"
+    + finalReward.createdAt.seconds
+    + "_"
+    + finalReward.createdAt.nanoseconds;
+
+  return hasQuestNotificationFinished(
+    notificationId
+  );
+
+}
+
+  
 // REAL-TIME ALERTS
 
 
@@ -1758,6 +1802,8 @@ function subscribeToAlerts(playerId, version) {
               message.category
             )
         );
+        receivedSystemNotifications =
+  systemNotifications;
 
        systemNotifications.forEach(message => {
 
@@ -1807,7 +1853,8 @@ finalRevelation.evaluate();
         if (version !== sessionVersion) return;
 
         console.error(error.code);
-
+alertsReady = false;
+receivedSystemNotifications = [];
         $("messageList").textContent =
           "The Sorceress cannot be reached.";
 
